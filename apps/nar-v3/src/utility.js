@@ -56,6 +56,7 @@ function formatQuant(val) {
 }
 
 function formatSolution(solution) {
+  if (solution == null || solution === undefined || solution == "") return [];
   const parts = [];
   solution.hasPart.forEach((component) => {
     const amount = formatQuant(component.amount);
