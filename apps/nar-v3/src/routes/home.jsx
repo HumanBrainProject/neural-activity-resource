@@ -88,36 +88,40 @@ export default function Home() {
                   count={patchClampCounts}
                 />
                 <ModalityCard
+                  label="Extracellular recording"
+                  path="/extracellular"
+                  image="/images/640px-Utah_array_pat5215088.jpg"
+                  count={"coming soon"}
+                />
+                <ModalityCard
                   label="Intracellular sharp-electrode recording"
                   path="/sharp-electrode"
                   image="/images/320px-Microscope_for_Electrophysiological_Research_and_Recording_Equipment.jpg"
-                  count={0}
+                  count={"coming soon"}
                 />
                 <ModalityCard
                   label="ECoG"
                   path="/ecog"
                   image="/images/electrocorticography.png"
-                  count={0}
+                  count={"coming soon"}
                 />
                 <ModalityCard
                   label="EEG"
                   path="/eeg"
                   image="/images/Human_EEG_with_prominent_alpha-rhythm.png"
-                  count={0}
-                />
-                <ModalityCard
-                  label="Multi-electrode array recording"
-                  path="/mea"
-                  image="/images/640px-Utah_array_pat5215088.jpg"
-                  count={0}
+                  count={"coming soon"}
                 />
                 <ModalityCard
                   label="Two-photon calcium imaging"
                   path="/2-photon"
                   image="/images/calcium_imaging.png"
-                  count={0}
+                  count={"coming soon"}
                 />
-                <ModalityCard label="fMRI" path="/fmri" image="/images/1206_FMRI.jpg" count={0} />
+                <ModalityCard 
+                  label="fMRI" 
+                  path="/fmri" 
+                  image="/images/1206_FMRI.jpg" 
+                  count={"coming soon"} />
               </Grid>
             </Container>
           );
