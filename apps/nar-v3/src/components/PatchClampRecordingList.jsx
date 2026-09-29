@@ -147,6 +147,7 @@ function PatchClampRecordingList(props) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [selectedClusters, setSelectedClusters] = useState([]);
   const [isLegendOpen, setIsLegendOpen] = useState(true);
+  const [showClusterCompareTable, setShowClusterCompareTable] = useState(false);
 
 
     const filteredSamples = useMemo(
@@ -305,6 +306,45 @@ function PatchClampRecordingList(props) {
                 </button>
               );
             })}
+            {/* Compare cluster button */}
+            <div style={{ marginTop: "8px" }}>
+              <button
+                disabled={selectedClusters.length < 2}
+                onClick={() => setShowClusterCompareTable(true)}
+                style={{
+                  padding: "6px 14px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  cursor: selectedClusters.length < 2 ? "not-allowed" : "pointer",
+                  opacity: selectedClusters.length < 2 ? 0.4 : 1,
+                  border: "1px solid #1B241E",
+                  background: "#1B241E",
+                  color: "white",
+                }}
+              >
+                Compare clusters ({selectedClusters.length})
+              </button>
+              {selectedClusters.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSelectedClusters([]);
+                    setShowClusterCompareTable(false);
+                  }}
+                  style={{
+                    marginLeft: "8px",
+                    padding: "6px 14px",
+                    borderRadius: "8px",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                    border: "1px solid #ddd",
+                    background: "white",
+                    color: "#1B241E",
+                  }}
+                >
+                  Clear selection
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
