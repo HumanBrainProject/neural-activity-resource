@@ -153,6 +153,7 @@ function PatchClampRecordingList(props) {
   const [comparisonList, setComparisonList] = useState([]);
 
   const [isTableOpen, setIsTableOpen] = useState(true);
+  const [showCompareTable, setShowCompareTable] = useState(false);
 
     const filteredSamples = useMemo(
       () => tissueSamples.filter((ts) => matchesSearch(ts, searchText)),
@@ -225,6 +226,18 @@ function PatchClampRecordingList(props) {
 
     return { count: samples.length, uniqueValuesByCategory };
   }
+  function isInComparison(tissueSample) {
+    return comparisonList.some((ts) => ts.id === tissueSample.id);
+  }
+
+  function toggleComparison(tissueSample) {
+    setComparisonList((prev) =>
+      isInComparison(tissueSample)
+        ? prev.filter((ts) => ts.id !== tissueSample.id)
+        : [...prev, tissueSample]
+    );
+  }
+
 
   return (
     <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
@@ -541,6 +554,22 @@ function PatchClampRecordingList(props) {
 
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <button
+                onClick={() => toggleComparison(panelPoint.tissueSample)}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                  backgroundColor: isInComparison(panelPoint.tissueSample) ? "#1B241E11" : "white",
+                  color: "#1B241E",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                }}
+              >
+                {isInComparison(panelPoint.tissueSample) ? "− Remove from comparison" : "+ Add to comparison"}
+              </button>
+
+              <button
                 onClick={() => navigate(uuidFromUri(panelPoint.tissueSample.id))}
                 style={{
                   width: "100%",
@@ -559,6 +588,130 @@ function PatchClampRecordingList(props) {
           </div>
         )}
       </div>
+      {/* selection bar of tissue samples for comparison */}
+      {comparisonList.length > 0 && (
+        <div
+          style={{
+            marginTop: "16px",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+            padding: "12px 14px",
+            border: "1px solid #e1e0d9",
+            borderRadius: "10px",
+          }}
+        >
+          <span style={{ fontSize: 13, color: "#5c6472" }}>Selection :</span>
+          {comparisonList.map((tissueSample) => (
+            <span
+              key={tissueSample.id}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "12.5px",
+                border: "1px solid #e1e0d9",
+                borderRadius: "999px",
+                padding: "4px 6px 4px 10px",
+              }}
+            >
+              {tissueSample.lookupLabel}
+              <button
+                onClick={() => toggleComparison(tissueSample)}
+                style={{ background: "none", border: "none", color: "#9aa0aa", cursor: "pointer", fontSize: 12 }}
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+          <span style={{ flex: 1 }} />
+          <button
+            onClick={() => {
+              setComparisonList([]);
+              setShowCompareTable(false);
+            }}
+            style={{ height: 32, padding: "0 14px", borderRadius: 8, fontSize: 13, cursor: "pointer", border: "1px solid #ddd", background: "white" }}
+          >
+            Clean
+          </button>
+          <button
+            disabled={comparisonList.length < 2}
+            onClick={() => setShowCompareTable(true)}
+            style={{
+              height: 32,
+              padding: "0 14px",
+              borderRadius: 8,
+              fontSize: 13,
+              cursor: comparisonList.length < 2 ? "not-allowed" : "pointer",
+              opacity: comparisonList.length < 2 ? 0.4 : 1,
+              border: "1px solid #1B241E",
+              background: "#1B241E",
+              color: "white",
+            }}
+          >
+            Compare
+          </button>
+        </div>
+      )}
+      {/* Comparison table */}
+      {showCompareTable && comparisonList.length >= 2 && (
+        <div style={{ marginTop: "20px", overflowX: "auto" }}>
+          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "13.5px" }}>
+            <thead>
+              <tr>
+                <th style={compareRowHeadStyle}></th>
+                {comparisonList.map((tissueSample) => (
+                  <th key={tissueSample.id} style={compareCellStyle}>
+                    {tissueSample.lookupLabel}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th style={compareRowHeadStyle}>Datasets</th>
+                {comparisonList.map((tissueSample) => (
+                  <td key={tissueSample.id} style={compareCellStyle}>{getDatasetShortName(tissueSample)}</td>
+                ))}
+              </tr>
+              <tr>
+                <th style={compareRowHeadStyle}>Anatomical Location</th>
+                {comparisonList.map((tissueSample) => (
+                  <td key={tissueSample.id} style={compareCellStyle}>{getAnatomicalLocation(tissueSample)}</td>
+                ))}
+              </tr>
+              <tr>
+                <th style={compareRowHeadStyle}>Species</th>
+                {comparisonList.map((tissueSample) => (
+                  <td key={tissueSample.id} style={compareCellStyle}>{getSpecies(tissueSample)}</td>
+                ))}
+              </tr>
+              <tr>
+                <th style={compareRowHeadStyle}>Technique</th>
+                {comparisonList.map((tissueSample) => (
+                  <td key={tissueSample.id} style={compareCellStyle}>
+                    {tissueSample.belongsToDataset?.technique?.join(", ") || "Uncategorized technique"}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th style={compareRowHeadStyle}>Page</th>
+                {comparisonList.map((tissueSample) => (
+                  <td key={tissueSample.id} style={compareCellStyle}>
+                    <button
+                      onClick={() => navigate(uuidFromUri(tissueSample.id))}
+                      style={{ background: "none", border: "none", color: "#185fa5", cursor: "pointer", padding: 0, fontSize: "13.5px" }}
+                    >
+                      Open →
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
       
       {/* Dynamic table below the scatter plot */}
       <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginTop: "16px", overflow: "hidden" }}>
@@ -643,6 +796,7 @@ function PatchClampRecordingList(props) {
           </div>
         )}
       </div>
+
     </div>
   );
 }
