@@ -1,25 +1,20 @@
 /*
 The PatchClampRecordinList component displays a list of neurons
 whose activity has been recorded using the patch clamp technique.
-
-
 Copyright 2024 Andrew P. Davison, CNRS
-
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
-
     http://www.apache.org/licenses/LICENSE-2.0
-
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-
-import { useState } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
+// import * as d3 from "d3";
 
 function uuidFromUri(uri) {
   const parts = uri.split("/");
@@ -77,111 +72,58 @@ function matchesSearch(tissueSample, searchText) {
   return fieldsToSearch.some((field) => field && field.toLowerCase().includes(query));
 }
 
-
+const WIDTH = 980;
+const HEIGHT = 500;
 function PatchClampRecordingList(props) {
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("species");
   const [searchText, setSearchText] = useState("");
 
   const tissueSamples = props.tissueSamples;
 
-  // Filtered depending on the search text
-  const filteredSamples = tissueSamples.filter((tissueSample) =>
-    matchesSearch(tissueSample, searchText)
-  );
-
-  // All tissue samples group
-  const keyFn = CATEGORY_FUNCTIONS[selectedCategory];
-  const groups = keyFn
-    ? groupBy(filteredSamples, keyFn)
-    : { "All tissue samples": filteredSamples };
-
-  const nonEmptyGroups = Object.entries(groups).filter(
-    ([, samples]) => samples.length > 0
-  );
+  const containerRef = useRef(null);
 
   return (
-    <div>
-      {/* Search bar */}
-      <input
-        type="text"
-        placeholder="Search by name, dataset, location, species..."
-        value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-        style={{
-          width: "100%",
-          maxWidth: "400px",
-          padding: "8px 12px",
-          borderRadius: "8px",
-          border: "1px solid #ccc",
-          fontSize: "14px",
-          marginBottom: "16px",
-          display: "block",
-        }}
-      />
-
-      {/* Filter button (species, dataset, technique, anatomical location) */}
-      <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-        {CATEGORY_OPTIONS.map((option) => (
-          <button
-            key={option.key}
-            onClick={() => setSelectedCategory(option.key)}
-            style={{
-              padding: "6px 14px",
-              borderRadius: "20px",
-              border: selectedCategory === option.key ? "2px solid #1B241E" : "1px solid #ccc",
-              backgroundColor: selectedCategory === option.key ? "#1B241E" : "white",
-              color: selectedCategory === option.key ? "white" : "#1B241E",
-              cursor: "pointer",
-              fontSize: "13px",
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
+    <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
+      {/* Title */}
+      <div style={{ marginBottom: "20px" }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 6px 0" }}>
+          Tissue sample of patch clamp recordings
+        </h2>
       </div>
 
-      {nonEmptyGroups.length === 0 && (
-        <p style={{ color: "#7A7B7A" }}>No tissue samples match your search.</p>
-      )}
-
-      {/* Table by group. Note: should be replace by another visualization */}
-      {nonEmptyGroups.map(([groupName, samples]) => (
-        <div key={groupName} style={{ marginBottom: "28px" }}>
-          <h3 style={{ margin: "0 0 10px 0" }}>
-            {groupName} ({samples.length})
-          </h3>
-
-          <table style={{ borderCollapse: "collapse", width: "100%" }}>
-            <thead>
-              <tr>
-                <th style={cellStyle}>Name</th>
-                <th style={cellStyle}>Dataset</th>
-                <th style={cellStyle}>Anatomical Location</th>
-                <th style={cellStyle}>Species</th>
-                <th style={cellStyle}>Technique</th>
-              </tr>
-            </thead>
-            <tbody>
-              {samples.map((tissueSample) => (
-                <tr
-                  key={tissueSample.id}
-                  onClick={() => navigate(uuidFromUri(tissueSample.id))}
-                  style={{ cursor: "pointer" }}
-                >
-                  <td style={cellStyle}>{tissueSample.lookupLabel}</td>
-                  <td style={cellStyle}>{getDatasetFullName(tissueSample)}</td>
-                  <td style={cellStyle}>{getAnatomicalLocation(tissueSample)}</td>
-                  <td style={cellStyle}>{getSpecies(tissueSample)}</td>
-                  <td style={cellStyle}>
-                    {tissueSample.belongsToDataset?.technique?.join(", ") || "Unknown technique"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Search bar */}
+      <div style={{ marginBottom: "20px" }}>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
         </div>
-      ))}
+      </div>
+      {/* filter selection */}
+      <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginBottom: "16px", overflow: "hidden" }}>
+      </div>
+
+      {/* scatter plot*/}
+      <div
+        style={{
+          display: "flex",
+          border: "1px solid #D8DAD0",
+          borderRadius: 12,
+          overflow: "hidden",
+          background: "#EFF1EA",
+        }}
+      >
+        <div ref={containerRef} style={{ position: "relative", flex: "1 1 auto", overflowX: "auto" }}>
+          <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            width={WIDTH}
+            height={HEIGHT}
+            style={{ display: "block", maxWidth: "100%" }}
+          >
+          </svg>
+        </div>
+      </div>
+      <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginTop: "16px", overflow: "hidden" }}>
+
+      </div>
     </div>
   );
 }
