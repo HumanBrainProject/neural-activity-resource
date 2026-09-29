@@ -111,6 +111,23 @@ function PatchClampRecordingList(props) {
           }}
         />
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          {FILTER_PROPERTIES.map((option) => (
+            <button
+              key={option.key}
+              onClick={() => setSelectedCategory(option.key)}
+              style={{
+                padding: "6px 14px",
+                borderRadius: "20px",
+                border: selectedCategory === option.key ? "2px solid #1B241E" : "1px solid #ccc",
+                backgroundColor: selectedCategory === option.key ? "#1B241E" : "white",
+                color: selectedCategory === option.key ? "white" : "#1B241E",
+                cursor: "pointer",
+                fontSize: "13px",
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </div>
       {/* filter selection */}
