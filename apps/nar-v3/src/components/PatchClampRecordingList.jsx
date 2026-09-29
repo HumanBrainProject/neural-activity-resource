@@ -14,7 +14,7 @@ limitations under the License.
 */
 import { useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
-// import * as d3 from "d3";
+import * as d3 from "d3";
 
 function uuidFromUri(uri) {
   const parts = uri.split("/");
@@ -71,9 +71,71 @@ function matchesSearch(tissueSample, searchText) {
   ];
   return fieldsToSearch.some((field) => field && field.toLowerCase().includes(query));
 }
+function buildScatterClusters(groups) {
+  const keys = Object.keys(groups);
+  if (keys.length === 0) return [];
+
+  const totalCount = keys.reduce((sum, k) => sum + groups[k].length, 0) || 1;
+
+  const AREA_PER_POINT = 20;
+  const targetTotalArea = totalCount * AREA_PER_POINT;
+  const minRadius = Math.max(6, 20 / Math.sqrt(keys.length));
+
+  const bubbleNodes = keys.map((key) => {
+    const share = groups[key].length / totalCount;
+    const bubbleRadius = Math.max(minRadius, Math.sqrt((share * targetTotalArea) / Math.PI));
+    return {
+      key,
+      bubbleRadius,
+      x: 30 + Math.random() * 40,
+      y: 30 + Math.random() * 40,
+    };
+  });
+
+  d3.forceSimulation(bubbleNodes)
+    .force("center", d3.forceCenter(50, 50).strength(0.06))
+    .force("collide", d3.forceCollide((d) => d.bubbleRadius).strength(1))
+    .stop()
+    .tick(400);
+
+    const minX = d3.min(bubbleNodes, (n) => n.x - n.bubbleRadius);
+  const maxX = d3.max(bubbleNodes, (n) => n.x + n.bubbleRadius);
+  const minY = d3.min(bubbleNodes, (n) => n.y - n.bubbleRadius);
+  const maxY = d3.max(bubbleNodes, (n) => n.y + n.bubbleRadius);
+
+  const spanX = maxX - minX || 1;
+  const spanY = maxY - minY || 1;
+  const scale = Math.min(80 / spanX, 80 / spanY); 
+
+  bubbleNodes.forEach((n) => {
+    n.x = 10 + (n.x - minX) * scale + (80 - spanX * scale) / 2;
+    n.y = 10 + (n.y - minY) * scale + (80 - spanY * scale) / 2;
+    n.bubbleRadius = n.bubbleRadius * scale;
+  });
+
+  return bubbleNodes.map((bubble) => {
+    const items = groups[bubble.key].map((tissueSample) => {
+
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = Math.sqrt(Math.random()) * (bubble.bubbleRadius - 2) * 2.5;
+      return {
+        x: bubble.x + radius * Math.cos(angle),
+        y: bubble.y + radius * Math.sin(angle),
+        label: tissueSample.lookupLabel,
+        groupLabel: bubble.key,
+        tissueSample,
+      };
+    });
+
+    return { name: bubble.key, items };
+  });
+}
 
 const WIDTH = 980;
 const HEIGHT = 500;
+const MARGIN = 100;
+const POINT_RADIUS = 5;
+
 function PatchClampRecordingList(props) {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState("species");
@@ -82,6 +144,44 @@ function PatchClampRecordingList(props) {
   const tissueSamples = props.tissueSamples;
 
   const containerRef = useRef(null);
+  const [hoveredPoint, setHoveredPoint] = useState(null);
+
+
+    const filteredSamples = useMemo(
+      () => tissueSamples.filter((ts) => matchesSearch(ts, searchText)),
+      [tissueSamples, searchText]
+    );
+  
+  
+  const keyFn = FILTER_FUNCTION[selectedCategory];
+
+  const groups = useMemo(() => {
+    const g = {};
+    for (const tissueSample of filteredSamples) {
+      const result = keyFn(tissueSample);
+      const keys = Array.isArray(result) ? result : [result];
+      for (const key of keys) {
+        if (!g[key]) g[key] = [];
+        g[key].push(tissueSample);
+      }
+    }
+    return g;
+  }, [filteredSamples, keyFn]);
+
+    
+  const scatterClusters = useMemo(
+      () => buildScatterClusters(groups, selectedCategory),
+      [groups, selectedCategory]
+    );    
+  const xScale = useMemo(
+    () => d3.scaleLinear().domain([0, 100]).range([MARGIN, WIDTH - MARGIN]),
+    []
+  );
+  const yScale = useMemo(
+    () => d3.scaleLinear().domain([0, 100]).range([MARGIN, HEIGHT - MARGIN]),
+    []
+  );
+
 
   return (
     <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
@@ -151,6 +251,24 @@ function PatchClampRecordingList(props) {
             height={HEIGHT}
             style={{ display: "block", maxWidth: "100%" }}
           >
+
+            {scatterClusters.map((cluster) =>
+              cluster.items.map((point, i) => {
+                const isHover = hoveredPoint === point;
+                return (
+                  <circle
+                    key={`${cluster.name}-${i}`}
+                    className="pcr-node"
+                    style={{ animationDelay: `${i * 18}ms`, cursor: "pointer" }}
+                    aria-label={`Open ${point.label}`}
+                    cx={xScale(point.x)}
+                    cy={yScale(point.y)}
+                    r={isHover ? POINT_RADIUS + 3 : POINT_RADIUS}
+                  />
+                );
+              })
+            )}
+
           </svg>
         </div>
       </div>
