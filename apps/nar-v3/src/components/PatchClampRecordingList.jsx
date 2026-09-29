@@ -152,6 +152,7 @@ function PatchClampRecordingList(props) {
   const [panelPoint, setPanelPoint] = useState(null);
   const [comparisonList, setComparisonList] = useState([]);
 
+  const [isTableOpen, setIsTableOpen] = useState(true);
 
     const filteredSamples = useMemo(
       () => tissueSamples.filter((ts) => matchesSearch(ts, searchText)),
@@ -558,8 +559,89 @@ function PatchClampRecordingList(props) {
           </div>
         )}
       </div>
+      
+      {/* Dynamic table below the scatter plot */}
       <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginTop: "16px", overflow: "hidden" }}>
+        <button
+          onClick={() => setIsTableOpen((prev) => !prev)}
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 14px",
+            background: "#F5F5F0",
+            border: "none",
+            cursor: "pointer",
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "#1B241E",
+          }}
+        >
+          <span>Tissue samples table</span>
+          <span style={{ fontSize: 12 }}>{isTableOpen ? "▾" : "▸"}</span>
+        </button>
 
+        {isTableOpen && (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "13.5px" }}>
+              <thead>
+                <tr>
+                  <th style={compareRowHeadStyle}>Name</th>
+                  <th style={compareRowHeadStyle}>Species</th>
+                  <th style={compareRowHeadStyle}>Datasets</th>
+                  <th style={compareRowHeadStyle}>Anatomical Location</th>
+                  <th style={compareRowHeadStyle}>Technique</th>
+                  <th style={compareRowHeadStyle}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {scatterClusters
+                  .filter((cluster) => selectedClusters.length === 0 || selectedClusters.includes(cluster.name))
+                  .flatMap((cluster) =>
+                    cluster.items.map((point, i) => {
+                      const tissueSample = point.tissueSample;
+                      const isRowHovered = hoveredPoint === point;
+                      return (
+                        <tr
+                          key={`${cluster.name}-${i}`}
+                          onMouseEnter={() => setHoveredPoint(point)}
+                          onMouseLeave={() => setHoveredPoint(null)}
+                          onClick={() => setPanelPoint(point)}
+                          style={{
+                            cursor: "pointer",
+                            background: isRowHovered ? "#F5F5F0" : "transparent",
+                          }}
+                        >
+                          <td style={compareCellStyle}>
+                            <span
+                              style={{
+                                width: 8,
+                                height: 8,
+                                borderRadius: "50%",
+                                backgroundColor: colorScale(cluster.name),
+                                display: "inline-block",
+                                marginRight: "8px",
+                              }}
+                            />
+                            {tissueSample.lookupLabel}
+                          </td>
+                          <td style={compareCellStyle}>{getSpecies(tissueSample)}</td>
+                          <td style={compareCellStyle}>{getDatasetShortName(tissueSample)}</td>
+                          <td style={compareCellStyle}>{getAnatomicalLocation(tissueSample)}</td>
+                          <td style={compareCellStyle}>
+                            {tissueSample.belongsToDataset?.technique?.join(", ") || "Uncategorized technique"}
+                          </td>
+                          <td style={compareCellStyle}>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
