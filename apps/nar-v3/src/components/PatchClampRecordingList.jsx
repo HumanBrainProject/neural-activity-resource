@@ -145,6 +145,7 @@ function PatchClampRecordingList(props) {
 
   const containerRef = useRef(null);
   const [hoveredPoint, setHoveredPoint] = useState(null);
+  const [selectedClusters, setSelectedClusters] = useState([]);
 
 
     const filteredSamples = useMemo(
@@ -172,7 +173,12 @@ function PatchClampRecordingList(props) {
   const scatterClusters = useMemo(
       () => buildScatterClusters(groups, selectedCategory),
       [groups, selectedCategory]
-    );    
+    );
+  const colorScale = useMemo(() => {
+    const names = scatterClusters.map((c) => c.name);
+    return d3.scaleOrdinal(d3.schemeTableau10).domain(names);
+  }, [scatterClusters]);
+
   const xScale = useMemo(
     () => d3.scaleLinear().domain([0, 100]).range([MARGIN, WIDTH - MARGIN]),
     []
@@ -181,7 +187,9 @@ function PatchClampRecordingList(props) {
     () => d3.scaleLinear().domain([0, 100]).range([MARGIN, HEIGHT - MARGIN]),
     []
   );
-
+  function isDimmed(point) {
+    return selectedClusters.length > 0 && !selectedClusters.includes(point.groupLabel);
+  }
 
   return (
     <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
@@ -264,6 +272,8 @@ function PatchClampRecordingList(props) {
                     cx={xScale(point.x)}
                     cy={yScale(point.y)}
                     r={isHover ? POINT_RADIUS + 3 : POINT_RADIUS}
+                    fill={colorScale(cluster.name)}
+                    opacity={isDimmed(point) ? 0.15 : isHover ? 1 : 0.82}
                   />
                 );
               })
