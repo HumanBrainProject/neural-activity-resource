@@ -786,6 +786,22 @@ function PatchClampRecordingList(props) {
                             {tissueSample.belongsToDataset?.technique?.join(", ") || "Uncategorized technique"}
                           </td>
                           <td style={compareCellStyle}>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleComparison(tissueSample);
+                              }}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                color: isInComparison(tissueSample) ? "#be123c" : "#185fa5",
+                                cursor: "pointer",
+                                padding: 0,
+                                fontSize: "13px",
+                              }}
+                            >
+                              {isInComparison(tissueSample) ? "− Remove" : "+ Compare"}
+                            </button>
                           </td>
                         </tr>
                       );
