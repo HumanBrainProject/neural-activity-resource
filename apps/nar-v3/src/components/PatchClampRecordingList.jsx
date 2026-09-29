@@ -196,7 +196,25 @@ function PatchClampRecordingList(props) {
   function toggleClusterSelection(name) {
     setSelectedClusters((prev) =>
       prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
-    );
+  );
+  }
+  function getClusterStats(clusterName) {
+    const samples = groups[clusterName] || [];
+    const otherCategoryKeys = FILTER_PROPERTIES.filter((o) => o.key !== selectedCategory);
+
+    const uniqueValuesByCategory = {};
+    otherCategoryKeys.forEach((option) => {
+      const keyFnOther = FILTER_FUNCTION[option.key];
+      const values = new Set();
+      samples.forEach((tissueSample) => {
+        const result = keyFnOther(tissueSample);
+        const items = Array.isArray(result) ? result : [result];
+        items.forEach((v) => values.add(v));
+      });
+      uniqueValuesByCategory[option.key] = { label: option.label, values: Array.from(values) };
+    });
+
+    return { count: samples.length, uniqueValuesByCategory };
   }
 
 
@@ -348,6 +366,52 @@ function PatchClampRecordingList(props) {
           </div>
         )}
       </div>
+      {/* Comparison cluster table */}
+      {showClusterCompareTable && selectedClusters.length >= 2 && (
+        <div style={{ marginBottom: "16px", overflowX: "auto" }}>
+          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "13.5px" }}>
+            <thead>
+              <tr>
+                <th style={compareRowHeadStyle}></th>
+                {selectedClusters.map((clusterName) => (
+                  <th key={clusterName} style={compareCellStyle}>
+                    <span
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        backgroundColor: colorScale(clusterName),
+                        display: "inline-block",
+                        marginRight: "6px",
+                      }}
+                    />
+                    {clusterName}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th style={compareRowHeadStyle}>Number of tissue samples</th>
+                {selectedClusters.map((clusterName) => (
+                  <td key={clusterName} style={compareCellStyle}>{getClusterStats(clusterName).count}</td>
+                ))}
+              </tr>
+              {FILTER_PROPERTIES.filter((o) => o.key !== selectedCategory).map((option) => (
+                <tr key={option.key}>
+                  <th style={compareRowHeadStyle}>{option.label}</th>
+                  {selectedClusters.map((clusterName) => (
+                    <td key={clusterName} style={compareCellStyle}>
+                      {getClusterStats(clusterName).uniqueValuesByCategory[option.key].values.join(", ") || "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* scatter plot*/}
       <div
         style={{
@@ -396,11 +460,18 @@ function PatchClampRecordingList(props) {
 }
 
 // table cell layout
-const cellStyle = {
-  border: "1px solid #ddd",
-  padding: "8px 12px",
+const compareCellStyle = {
+  border: "1px solid #e1e0d9",
+  padding: "10px 12px",
   textAlign: "left",
-  fontSize: "14px",
+  verticalAlign: "top",
+};
+
+const compareRowHeadStyle = {
+  ...compareCellStyle,
+  color: "#9aa0aa",
+  fontWeight: 400,
+  width: "150px",
 };
 
 export default PatchClampRecordingList;
