@@ -146,6 +146,7 @@ function PatchClampRecordingList(props) {
   const containerRef = useRef(null);
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [selectedClusters, setSelectedClusters] = useState([]);
+  const [isLegendOpen, setIsLegendOpen] = useState(true);
 
 
     const filteredSamples = useMemo(
@@ -190,6 +191,13 @@ function PatchClampRecordingList(props) {
   function isDimmed(point) {
     return selectedClusters.length > 0 && !selectedClusters.includes(point.groupLabel);
   }
+
+  function toggleClusterSelection(name) {
+    setSelectedClusters((prev) =>
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
+    );
+  }
+
 
   return (
     <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
@@ -240,8 +248,66 @@ function PatchClampRecordingList(props) {
       </div>
       {/* filter selection */}
       <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginBottom: "16px", overflow: "hidden" }}>
+        <button
+          onClick={() => setIsLegendOpen((prev) => !prev)}
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 14px",
+            background: "#F5F5F0",
+            border: "none",
+            cursor: "pointer",
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "#1B241E",
+          }}
+        >
+          <span>{FILTER_PROPERTIES.find((o) => o.key === selectedCategory)?.label}</span>
+          <span style={{ fontSize: 12 }}>{isLegendOpen ? "▾" : "▸"}</span>
+        </button>
+        {isLegendOpen && (
+          <div style={{ padding: "14px" }}>
+            {scatterClusters.map((cluster) => {
+              const isSelected = selectedClusters.includes(cluster.name);
+              return (
+                <button
+                  key={cluster.name}
+                  className="pcr-chip"
+                  onClick={() => toggleClusterSelection(cluster.name)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    border: "none",
+                    borderRadius: "8px",
+                    padding: "7px 10px",
+                    marginRight: "8px",
+                    marginBottom: "8px",
+                    background: isSelected ? `${colorScale(cluster.name)}22` : "transparent",
+                    opacity: selectedClusters.length > 0 && !isSelected ? 0.45 : 1,
+                    cursor: "pointer",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 9,
+                      height: 9,
+                      borderRadius: "50%",
+                      backgroundColor: colorScale(cluster.name),
+                      display: "inline-block",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span style={{ fontSize: 14, color: "#1B241E" }}>{cluster.name}</span>
+                  <span style={{ fontSize: 12, color: "#8A9188" }}>{cluster.items.length}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
-
       {/* scatter plot*/}
       <div
         style={{
