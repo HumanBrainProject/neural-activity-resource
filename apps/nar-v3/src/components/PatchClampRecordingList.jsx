@@ -150,6 +150,7 @@ function PatchClampRecordingList(props) {
   const [showClusterCompareTable, setShowClusterCompareTable] = useState(false);
   const [tooltipPos, setTooltipPos] = useState(null);
   const [panelPoint, setPanelPoint] = useState(null);
+  const [comparisonList, setComparisonList] = useState([]);
 
 
     const filteredSamples = useMemo(
@@ -223,7 +224,6 @@ function PatchClampRecordingList(props) {
 
     return { count: samples.length, uniqueValuesByCategory };
   }
-
 
   return (
     <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
@@ -496,6 +496,67 @@ function PatchClampRecordingList(props) {
           )}
 
         </div>
+        {/* lateral window next to the scatter plot */}
+        {panelPoint && (
+          <div
+            style={{
+              flex: "0 0 260px",
+              borderLeft: "1px solid #D8DAD0",
+              padding: "20px",
+              display: "flex",
+              flexDirection: "column",
+              background: "#EFF1EA",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    backgroundColor: colorScale(panelPoint.groupLabel),
+                    display: "inline-block",
+                  }}
+                />
+                <span style={{ fontSize: 13, color: "#6b6a66" }}>{panelPoint.groupLabel}</span>
+              </div>
+              <button
+                onClick={() => setPanelPoint(null)}
+                style={{ border: "none", background: "none", cursor: "pointer", fontSize: 13, color: "#6b6a66", padding: 0 }}
+              >
+                Close ✕
+              </button>
+            </div>
+
+            <div style={{ flex: "1 1 auto" }}>
+              <p className="pcr-serif" style={{ margin: "0 0 8px 0", fontSize: 22, fontWeight: 600, lineHeight: 1.15 }}>
+                {panelPoint.label}
+              </p>
+              <p style={{ margin: 0, fontSize: 14, color: "#5B6459", lineHeight: 1.5 }}>
+                {getDatasetShortName(panelPoint.tissueSample)}
+              </p>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <button
+                onClick={() => navigate(uuidFromUri(panelPoint.tissueSample.id))}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                  backgroundColor: "white",
+                  color: "#1B241E",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                }}
+              >
+                Open page →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
       <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginTop: "16px", overflow: "hidden" }}>
 
