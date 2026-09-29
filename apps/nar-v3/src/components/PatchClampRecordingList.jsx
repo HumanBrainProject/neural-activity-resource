@@ -107,11 +107,11 @@ function PatchClampRecordingList(props) {
     matchesSearch(tissueSample, searchText)
   );
 
-  // All recordings group
+  // All tissue samples group
   const keyFn = CATEGORY_FUNCTIONS[selectedCategory];
   const groups = keyFn
     ? groupBy(filteredSamples, keyFn)
-    : { "All recordings": filteredSamples };
+    : { "All tissue samples": filteredSamples };
 
   const nonEmptyGroups = Object.entries(groups).filter(
     ([, samples]) => samples.length > 0
@@ -159,7 +159,7 @@ function PatchClampRecordingList(props) {
       </div>
 
       {nonEmptyGroups.length === 0 && (
-        <p style={{ color: "#7A7B7A" }}>No recordings match your search.</p>
+        <p style={{ color: "#7A7B7A" }}>No tissue samples match your search.</p>
       )}
 
       {/* Table by group. Note: should be replace by another visualization */}
