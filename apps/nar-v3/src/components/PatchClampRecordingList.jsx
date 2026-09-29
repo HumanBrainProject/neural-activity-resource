@@ -94,6 +94,22 @@ function PatchClampRecordingList(props) {
 
       {/* Search bar */}
       <div style={{ marginBottom: "20px" }}>
+        <input
+          type="text"
+          placeholder="Search by name, dataset, location, species..."
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          style={{
+            width: "100%",
+            maxWidth: "400px",
+            padding: "8px 12px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+            fontSize: "14px",
+            marginBottom: "12px",
+            display: "block",
+          }}
+        />
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
         </div>
       </div>
