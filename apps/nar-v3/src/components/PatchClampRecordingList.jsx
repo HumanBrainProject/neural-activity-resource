@@ -148,6 +148,8 @@ function PatchClampRecordingList(props) {
   const [selectedClusters, setSelectedClusters] = useState([]);
   const [isLegendOpen, setIsLegendOpen] = useState(true);
   const [showClusterCompareTable, setShowClusterCompareTable] = useState(false);
+  const [tooltipPos, setTooltipPos] = useState(null);
+  const [panelPoint, setPanelPoint] = useState(null);
 
 
     const filteredSamples = useMemo(
@@ -192,6 +194,11 @@ function PatchClampRecordingList(props) {
   function isDimmed(point) {
     return selectedClusters.length > 0 && !selectedClusters.includes(point.groupLabel);
   }
+  const handleMouseMove = (e, point) => {
+    const rect = containerRef.current.getBoundingClientRect();
+    setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    setHoveredPoint(point);
+  };
 
   function toggleClusterSelection(name) {
     setSelectedClusters((prev) =>
@@ -438,18 +445,56 @@ function PatchClampRecordingList(props) {
                     key={`${cluster.name}-${i}`}
                     className="pcr-node"
                     style={{ animationDelay: `${i * 18}ms`, cursor: "pointer" }}
+                    tabIndex={0}
+                    role="button"
                     aria-label={`Open ${point.label}`}
                     cx={xScale(point.x)}
                     cy={yScale(point.y)}
                     r={isHover ? POINT_RADIUS + 3 : POINT_RADIUS}
                     fill={colorScale(cluster.name)}
                     opacity={isDimmed(point) ? 0.15 : isHover ? 1 : 0.82}
+                    stroke={isHover ? "#1B241E" : "none"}
+                    strokeWidth={1.5}
+                    onMouseMove={(e) => handleMouseMove(e, point)}
+                    onMouseLeave={() => {
+                      setHoveredPoint(null);
+                      setTooltipPos(null);
+                    }}
+                    onFocus={() => setHoveredPoint(point)}
+                    onBlur={() => setHoveredPoint(null)}
+                    onClick={() => setPanelPoint(point)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") setPanelPoint(point);
+                    }}
                   />
                 );
               })
             )}
 
           </svg>
+          {hoveredPoint && tooltipPos && (
+            <div
+              style={{
+                position: "absolute",
+                left: Math.min(tooltipPos.x + 14, WIDTH - 190),
+                top: tooltipPos.y + 14,
+                background: "#1B241E",
+                color: "#EFF1EA",
+                borderRadius: 10,
+                padding: "10px 13px",
+                fontSize: 12.5,
+                pointerEvents: "none",
+                maxWidth: 190,
+                boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
+              }}
+            >
+              <div className="pcr-serif" style={{ fontSize: 14.5, fontWeight: 600, marginBottom: 2 }}>
+                {hoveredPoint.label}
+              </div>
+              <div style={{ opacity: 0.75 }}>{hoveredPoint.groupLabel}</div>
+            </div>
+          )}
+
         </div>
       </div>
       <div style={{ border: "1px solid #D8DAD0", borderRadius: 10, marginTop: "16px", overflow: "hidden" }}>
