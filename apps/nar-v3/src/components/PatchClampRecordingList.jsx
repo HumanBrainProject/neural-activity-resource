@@ -136,6 +136,39 @@ const HEIGHT = 500;
 const MARGIN = 100;
 const POINT_RADIUS = 5;
 
+function ClusterHalo({ points, color }) {
+  if (points.length === 0) return null;
+
+  if (points.length < 4) {
+    const cx = d3.mean(points, (p) => p.x);
+    const cy = d3.mean(points, (p) => p.y);
+    const r = d3.max(points, (p) => Math.hypot(p.x - cx, p.y - cy) + POINT_RADIUS) || 30;
+    return <circle 
+    r={r + 26} 
+    cx={cx} 
+    cy={cy} 
+    fill={color} 
+    opacity={0.1} />;
+  }
+  const coords = points.map((p) => [p.x, p.y]);
+  const hull = d3.polygonHull(coords);
+  
+  if (!hull) return null;
+  const centroid = d3.polygonCentroid(hull);
+  const inflated = hull.map(([x, y]) => {
+    const dx = x - centroid[0];
+    const dy = y - centroid[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const pad = 32;
+    return [x + (dx / len) * pad, y + (dy / len) * pad];
+  });
+  const line = d3.line().curve(d3.curveCatmullRomClosed.alpha(0.65));
+  return <path 
+  d={line(inflated)} 
+  fill={color} 
+  opacity={0.1} />;
+}
+
 function PatchClampRecordingList(props) {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState("species");
@@ -450,6 +483,14 @@ function PatchClampRecordingList(props) {
             height={HEIGHT}
             style={{ display: "block", maxWidth: "100%" }}
           >
+            {/* halo cluster in the scatter plot */}
+            {scatterClusters.map((cluster) => (
+              <ClusterHalo
+                key={`halo-${cluster.name}`}
+                points={cluster.items.map((p) => ({ x: xScale(p.x), y: yScale(p.y) }))}
+                color={colorScale(cluster.name)}
+              />
+            ))}
 
             {scatterClusters.map((cluster) =>
               cluster.items.map((point, i) => {
