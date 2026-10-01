@@ -279,6 +279,12 @@ function PatchClampRecordingList(props) {
         <h2 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 6px 0" }}>
           Tissue sample of patch clamp recordings
         </h2>
+        <p style={{ fontSize: 14, color: "#5B6459", margin: 0, lineHeight: 1.5, maxWidth: 640 }}>
+          Each point represents a tissue sample, grouped according to the chosen filter in the cluster of points and in the table below.
+          Search for a tissue sample by name, dataset, location or species, then click on a point or row in the table
+          to view its details. 
+          Select multiple tissue samples or groups to compare them.        
+        </p>
       </div>
 
       {/* Search bar */}
