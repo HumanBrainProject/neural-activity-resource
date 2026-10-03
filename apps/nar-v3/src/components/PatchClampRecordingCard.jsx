@@ -50,7 +50,6 @@ function AgeDisplay(props) {
 }
 
 function PatchClampRecordingCard(props) {
-  console.log(props);
   const tissueSample = props.tissueSample;
   const tissueSampleCollectionState = tissueSample.studiedState[0].descendedFrom;
 

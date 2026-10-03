@@ -49,7 +49,6 @@ export function getLoader(auth) {
     const stage = auth.isCurator ? ["IN_PROGRESS", "RELEASED"] : "RELEASED";
     const tissueSamplesPromise = getKGData("patch clamp recordings summary", query, auth, {}, stage);
 
-    console.log(tissueSamplesPromise);
     return { tissueSamples: tissueSamplesPromise };
   };
   return loader;
