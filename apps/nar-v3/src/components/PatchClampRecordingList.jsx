@@ -496,11 +496,11 @@ function PatchClampRecordingList(props) {
             ))}
 
             {scatterClusters.map((cluster) =>
-              cluster.items.map((point, i) => {
+              cluster.items.map((point) => {
                 const isHover = hoveredPoint === point;
                 return (
                   <circle
-                    key={`${cluster.name}-${i}`}
+                    key={point.tissueSample.id}
                     style={{ cursor: "pointer" }}
                     tabIndex={0}
                     role="button"
@@ -795,12 +795,12 @@ function PatchClampRecordingList(props) {
                 {scatterClusters
                   .filter((cluster) => selectedClusters.length === 0 || selectedClusters.includes(cluster.name))
                   .flatMap((cluster) =>
-                    cluster.items.map((point, i) => {
+                    cluster.items.map((point) => {
                       const tissueSample = point.tissueSample;
                       const isRowHovered = hoveredPoint === point;
                       return (
                         <tr
-                          key={`${cluster.name}-${i}`}
+                          key={point.tissueSample.id}
                           onMouseEnter={() => setHoveredPoint(point)}
                           onMouseLeave={() => setHoveredPoint(null)}
                           onClick={() => setPanelPoint(point)}
