@@ -69,9 +69,21 @@ function matchesSearch(tissueSample, searchText) {
   ];
   return fieldsToSearch.some((field) => field && field.toLowerCase().includes(query));
 }
+// A seed derived from the group names, so that the same grouping always produces
+// the same layout: the plot no longer reshuffles itself on every keystroke.
+function seedFromKeys(keys) {
+  let hash = 0;
+  for (const char of keys.join("\u0000")) {
+    hash = (hash * 31 + char.codePointAt(0)) % 2147483647;
+  }
+  return hash / 2147483647;
+}
+
 function buildScatterClusters(groups) {
   const keys = Object.keys(groups);
   if (keys.length === 0) return [];
+
+  const random = d3.randomLcg(seedFromKeys(keys));
 
   const totalCount = keys.reduce((sum, k) => sum + groups[k].length, 0) || 1;
 
@@ -85,8 +97,8 @@ function buildScatterClusters(groups) {
     return {
       key,
       bubbleRadius,
-      x: 30 + Math.random() * 40,
-      y: 30 + Math.random() * 40,
+      x: 30 + random() * 40,
+      y: 30 + random() * 40,
     };
   });
 
@@ -113,9 +125,8 @@ function buildScatterClusters(groups) {
 
   return bubbleNodes.map((bubble) => {
     const items = groups[bubble.key].map((tissueSample) => {
-
-      const angle = Math.random() * 2 * Math.PI;
-      const radius = Math.sqrt(Math.random()) * (bubble.bubbleRadius - 2) * 2.5;
+      const angle = random() * 2 * Math.PI;
+      const radius = Math.sqrt(random()) * (bubble.bubbleRadius - 2) * 2.5;
       return {
         x: bubble.x + radius * Math.cos(angle),
         y: bubble.y + radius * Math.sin(angle),
@@ -208,10 +219,7 @@ function PatchClampRecordingList(props) {
   }, [filteredSamples, keyFn]);
 
     
-  const scatterClusters = useMemo(
-      () => buildScatterClusters(groups, selectedCategory),
-      [groups, selectedCategory]
-    );
+  const scatterClusters = useMemo(() => buildScatterClusters(groups), [groups]);
   const colorScale = useMemo(() => {
     const names = scatterClusters.map((c) => c.name);
     return d3.scaleOrdinal(d3.schemeTableau10).domain(names);
