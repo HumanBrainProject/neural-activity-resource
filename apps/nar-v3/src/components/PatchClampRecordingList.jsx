@@ -220,10 +220,15 @@ function PatchClampRecordingList(props) {
 
     
   const scatterClusters = useMemo(() => buildScatterClusters(groups), [groups]);
+
+  // The colour scale is built from every tissue sample, not just the ones left
+  // after a search, so each cluster keeps the same colour as the selection
+  // changes. Deriving it from the filtered clusters made searching recolour the
+  // clusters that remained, because scaleOrdinal assigns by position in the domain.
   const colorScale = useMemo(() => {
-    const names = scatterClusters.map((c) => c.name);
+    const names = [...new Set(tissueSamples.map(keyFn))];
     return d3.scaleOrdinal(d3.schemeTableau10).domain(names);
-  }, [scatterClusters]);
+  }, [tissueSamples, keyFn]);
 
   const xScale = useMemo(
     () => d3.scaleLinear().domain([0, 100]).range([MARGIN, WIDTH - MARGIN]),
