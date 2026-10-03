@@ -39,9 +39,6 @@ export const query = buildKGQuery("TissueSample", [
     ],
     { required: true }
   ),
-  S("repository", [
-  R("hasPart", "repository", [S("name"), S("IRI"), S("contentType")], { required: false }),
-])
 ]);
 
 export function getLoader(auth) {
