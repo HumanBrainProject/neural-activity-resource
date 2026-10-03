@@ -49,6 +49,21 @@ function AgeDisplay(props) {
   }
 }
 
+// Some tissue samples record no species of their own; the strain is then held by
+// the subject the sample descends from, reached via the state it descended from.
+function speciesName(tissueSample) {
+  if (tissueSample.species?.name) {
+    return tissueSample.species.name;
+  }
+  for (const state of tissueSample.studiedState || []) {
+    const species = state.descendedFrom?.isStateOf?.species;
+    if (species) {
+      return species;
+    }
+  }
+  return "not available";
+}
+
 function PatchClampRecordingCard(props) {
   const tissueSample = props.tissueSample;
   const tissueSampleCollectionState = tissueSample.studiedState[0].descendedFrom;
@@ -69,7 +84,7 @@ function PatchClampRecordingCard(props) {
         <dt>Location</dt>
         <dd>{tissueSample.anatomicalLocation[0].name}</dd>
         <dt>Species/strain</dt>
-        <dd>{tissueSample.species ? tissueSample.species.name : "not available"}</dd>
+        <dd>{speciesName(tissueSample)}</dd>
         <dt>Cell type</dt>
         <dd>{tissueSample.origin?.name ? tissueSample.origin.name : "not available"}</dd>
         <dt>Sex</dt>

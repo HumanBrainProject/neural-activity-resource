@@ -25,8 +25,20 @@ function getAnatomicalLocation(tissueSample) {
   return tissueSample.anatomicalLocation || "Uncategorized location";
 }
 
+// Some tissue samples carry no species of their own; the strain is recorded only
+// on the subject the sample descends from.
+function getSpeciesFromSubject(tissueSample) {
+  for (const state of tissueSample.studiedState || []) {
+    const species = state.descendedFrom?.subject?.species;
+    if (species) {
+      return species;
+    }
+  }
+  return null;
+}
+
 function getSpecies(tissueSample) {
-  return tissueSample.species || "Uncategorized species";
+  return tissueSample.species || getSpeciesFromSubject(tissueSample) || "Uncategorized species";
 }
 
 function getDatasetShortName(tissueSample) {
@@ -65,7 +77,7 @@ function matchesSearch(tissueSample, searchText) {
     tissueSample.lookupLabel,
     tissueSample.belongsToDataset?.shortName,
     tissueSample.anatomicalLocation,
-    tissueSample.species,
+    tissueSample.species || getSpeciesFromSubject(tissueSample),
   ];
   return fieldsToSearch.some((field) => field && field.toLowerCase().includes(query));
 }

@@ -27,6 +27,14 @@ export const query = buildKGQuery("TissueSample", [
   S("lookupLabel", { sort: true }),
   L("anatomicalLocation/name"),
   L("species/name"),
+  // Not every tissue sample records a species of its own: for some the strain is
+  // held only by the subject the sample descends from, so retrieve that as well
+  // and let the display fall back to it.
+  L(
+    "studiedState",
+    [L("descendedFrom", [R("subject", "studiedState", [L("species/name")])])],
+    { expectSingle: false }
+  ),
   R(
     "belongsToDataset",
     "studiedSpecimen",
