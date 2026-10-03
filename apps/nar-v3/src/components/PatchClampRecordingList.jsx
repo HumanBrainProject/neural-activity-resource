@@ -264,23 +264,33 @@ function PatchClampRecordingList(props) {
       prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
   );
   }
-  function getClusterStats(clusterName) {
-    const samples = groups[clusterName] || [];
+  // Computed once per grouping rather than on every render of every comparison
+  // cell, which previously rescanned all samples for each cluster and category.
+  const clusterStats = useMemo(() => {
     const otherCategoryKeys = FILTER_PROPERTIES.filter((o) => o.key !== selectedCategory);
-
-    const uniqueValuesByCategory = {};
-    otherCategoryKeys.forEach((option) => {
-      const keyFnOther = FILTER_FUNCTION[option.key];
-      const values = new Set();
-      samples.forEach((tissueSample) => {
-        const result = keyFnOther(tissueSample);
-        const items = Array.isArray(result) ? result : [result];
-        items.forEach((v) => values.add(v));
+    const statsFor = (samples) => {
+      const uniqueValuesByCategory = {};
+      otherCategoryKeys.forEach((option) => {
+        const keyFnOther = FILTER_FUNCTION[option.key];
+        const values = new Set();
+        samples.forEach((tissueSample) => {
+          const result = keyFnOther(tissueSample);
+          const items = Array.isArray(result) ? result : [result];
+          items.forEach((v) => values.add(v));
+        });
+        uniqueValuesByCategory[option.key] = { label: option.label, values: Array.from(values) };
       });
-      uniqueValuesByCategory[option.key] = { label: option.label, values: Array.from(values) };
-    });
+      return { count: samples.length, uniqueValuesByCategory };
+    };
+    const stats = { byCluster: {}, empty: statsFor([]) };
+    for (const [clusterName, samples] of Object.entries(groups)) {
+      stats.byCluster[clusterName] = statsFor(samples);
+    }
+    return stats;
+  }, [groups, selectedCategory]);
 
-    return { count: samples.length, uniqueValuesByCategory };
+  function getClusterStats(clusterName) {
+    return clusterStats.byCluster[clusterName] || clusterStats.empty;
   }
   function isInComparison(tissueSample) {
     return comparisonList.some((ts) => ts.id === tissueSample.id);
