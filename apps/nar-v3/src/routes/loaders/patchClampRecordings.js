@@ -25,15 +25,23 @@ import { getKGData } from "../../datastore";
 export const query = buildKGQuery("TissueSample", [
   S("@id"),
   S("lookupLabel", { sort: true }),
+  L("anatomicalLocation/name"),
+  L("species/name"),
   R(
     "belongsToDataset",
     "studiedSpecimen",
     [
+      S("fullName"),
+      S("shortName"),
+      S("@id"),
       L("accessibility/name", [], { filter: "free access", required: true }),
       L("technique/name", [], { filter: "patch clamp", expectSingle: false, required: true }),
     ],
     { required: true }
   ),
+  S("repository", [
+  R("hasPart", "repository", [S("name"), S("IRI"), S("contentType")], { required: false }),
+])
 ]);
 
 export function getLoader(auth) {

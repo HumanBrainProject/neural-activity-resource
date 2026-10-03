@@ -72,9 +72,9 @@ function PatchClampRecordingCard(props) {
         <dt>Species/strain</dt>
         <dd>{tissueSample.species ? tissueSample.species.name : "not available"}</dd>
         <dt>Cell type</dt>
-        <dd>{tissueSample.origin.name}</dd>
+        <dd>{tissueSample.origin?.name ? tissueSample.origin.name : "not available"}</dd>
         <dt>Sex</dt>
-        <dd>{tissueSample.biologicalSex}</dd>
+        <dd>{tissueSample.biologicalSex ? tissueSample.biologicalSex: "not available"}</dd>
         <dt>Age</dt>
         <dd>
           <AgeDisplay age={tissueSample.studiedState[0].age} />
