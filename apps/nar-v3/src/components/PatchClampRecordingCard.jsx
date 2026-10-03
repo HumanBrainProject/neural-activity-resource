@@ -64,6 +64,27 @@ function speciesName(tissueSample) {
   return "not available";
 }
 
+// `origin` records the biological origin of the tissue sample, which openMINDS
+// allows to be a cell type, an organ or an organism substance. Roughly half the
+// patch clamp samples give an organ ("brain") rather than a cell type, so the
+// label follows whatever the linked node actually is.
+const ORIGIN_LABELS = {
+  CellType: "Cell type",
+  Organ: "Organ",
+  OrganismSubstance: "Organism substance",
+};
+
+function originLabel(origin) {
+  const types = Array.isArray(origin?.type) ? origin.type : [origin?.type];
+  for (const type of types) {
+    const label = ORIGIN_LABELS[String(type).split("/").pop()];
+    if (label) {
+      return label;
+    }
+  }
+  return "Biological origin";
+}
+
 function PatchClampRecordingCard(props) {
   const tissueSample = props.tissueSample;
   const tissueSampleCollectionState = tissueSample.studiedState[0].descendedFrom;
@@ -85,7 +106,7 @@ function PatchClampRecordingCard(props) {
         <dd>{tissueSample.anatomicalLocation[0].name}</dd>
         <dt>Species/strain</dt>
         <dd>{speciesName(tissueSample)}</dd>
-        <dt>Cell type</dt>
+        <dt>{originLabel(tissueSample.origin)}</dt>
         <dd>{tissueSample.origin?.name ? tissueSample.origin.name : "not available"}</dd>
         <dt>Sex</dt>
         <dd>{tissueSample.biologicalSex ? tissueSample.biologicalSex: "not available"}</dd>
@@ -97,7 +118,10 @@ function PatchClampRecordingCard(props) {
         <dd>{tissueSample.studiedState[0].additionalRemarks}</dd>
         <dt>Part of collection:</dt>
         <dd>
-          {tissueSampleCollectionState.lookupLabel} ({tissueSampleCollectionState.isStateOf.type})
+          {tissueSampleCollectionState.lookupLabel}
+          {tissueSampleCollectionState.isStateOf?.type
+            ? ` (${tissueSampleCollectionState.isStateOf.type})`
+            : ""}
         </dd>
         <dt>Techniques</dt>
         <dd>{tissueSample.belongsToDataset.technique.join(", ")}</dd>
