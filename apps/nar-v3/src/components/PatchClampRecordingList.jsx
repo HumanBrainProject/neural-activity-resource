@@ -271,7 +271,7 @@ function PatchClampRecordingList(props) {
 
 
   return (
-    <div className="pcr-root" style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
+    <div style={{ padding: "24px", background: "#EFF1EA", borderRadius: 16 }}>
       {/* Title */}
       <div style={{ marginBottom: "20px" }}>
         <h2 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 6px 0" }}>
@@ -351,7 +351,6 @@ function PatchClampRecordingList(props) {
               return (
                 <button
                   key={cluster.name}
-                  className="pcr-chip"
                   onClick={() => toggleClusterSelection(cluster.name)}
                   style={{
                     display: "inline-flex",
@@ -502,8 +501,7 @@ function PatchClampRecordingList(props) {
                 return (
                   <circle
                     key={`${cluster.name}-${i}`}
-                    className="pcr-node"
-                    style={{ animationDelay: `${i * 18}ms`, cursor: "pointer" }}
+                    style={{ cursor: "pointer" }}
                     tabIndex={0}
                     role="button"
                     aria-label={`Open ${point.label}`}
@@ -547,7 +545,7 @@ function PatchClampRecordingList(props) {
                 boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
               }}
             >
-              <div className="pcr-serif" style={{ fontSize: 14.5, fontWeight: 600, marginBottom: 2 }}>
+              <div style={{ fontSize: 14.5, fontWeight: 600, marginBottom: 2 }}>
                 {hoveredPoint.label}
               </div>
               <div style={{ opacity: 0.75 }}>{hoveredPoint.groupLabel}</div>
@@ -589,7 +587,7 @@ function PatchClampRecordingList(props) {
             </div>
 
             <div style={{ flex: "1 1 auto" }}>
-              <p className="pcr-serif" style={{ margin: "0 0 8px 0", fontSize: 22, fontWeight: 600, lineHeight: 1.15 }}>
+              <p style={{ margin: "0 0 8px 0", fontSize: 22, fontWeight: 600, lineHeight: 1.15 }}>
                 {panelPoint.label}
               </p>
               <p style={{ margin: 0, fontSize: 14, color: "#5B6459", lineHeight: 1.5 }}>
