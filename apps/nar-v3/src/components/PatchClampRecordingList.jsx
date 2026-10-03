@@ -44,14 +44,14 @@ function getTechniques(tissueSample) {
 // to filter
 const FILTER_FUNCTION = {
   species: getSpecies,
-  "belongsToDataset/fullName": getDatasetShortName,
+  dataset: getDatasetShortName,
   anatomicalLocation: getAnatomicalLocation,
   technique: getTechniques,
 };
 
 const FILTER_PROPERTIES = [
   { key: "species", label: "Species" },
-  { key: "belongsToDataset/fullName", label: "Datasets" },
+  { key: "dataset", label: "Datasets" },
   { key: "technique", label: "Techniques" },
   { key: "anatomicalLocation", label: "Anatomical Locations" },
 ];
@@ -63,7 +63,7 @@ function matchesSearch(tissueSample, searchText) {
   const query = searchText.toLowerCase();
   const fieldsToSearch = [
     tissueSample.lookupLabel,
-    tissueSample.belongsToDataset?.fullName,
+    tissueSample.belongsToDataset?.shortName,
     tissueSample.anatomicalLocation,
     tissueSample.species,
   ];
