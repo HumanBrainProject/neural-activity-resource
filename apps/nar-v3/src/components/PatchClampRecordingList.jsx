@@ -525,7 +525,7 @@ function PatchClampRecordingList(props) {
                 const isHover = hoveredPoint === point;
                 return (
                   <circle
-                    key={point.tissueSample.id}
+                    key={`${cluster.name}-${point.tissueSample.id}`}
                     style={{ cursor: "pointer" }}
                     tabIndex={0}
                     role="button"
@@ -825,7 +825,7 @@ function PatchClampRecordingList(props) {
                       const isRowHovered = hoveredPoint === point;
                       return (
                         <tr
-                          key={point.tissueSample.id}
+                          key={`${cluster.name}-${point.tissueSample.id}`}
                           onMouseEnter={() => setHoveredPoint(point)}
                           onMouseLeave={() => setHoveredPoint(null)}
                           onClick={() => setPanelPoint(point)}
