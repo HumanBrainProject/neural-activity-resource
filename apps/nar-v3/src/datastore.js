@@ -69,6 +69,17 @@ function buildRequestConfig(auth, method = "GET", body = {}) {
   }
 }
 
+// Callers pass `searchFilters` as an object, and an empty one is still truthy, so every
+// query so far has carried a literal "searchFilters=[object Object]" in its query string.
+// No caller passes a non-empty object yet, so rather than guess at the encoding the KG
+// expects, send the parameter only when there is something in it.
+function withSearchFilters(searchParams, searchFilters) {
+  if (searchFilters && Object.keys(searchFilters).length > 0) {
+    return { ...searchParams, searchFilters };
+  }
+  return searchParams;
+}
+
 async function queryKG(kgQuery, searchParams, auth) {
   const searchParamStr = new URLSearchParams(searchParams).toString();
   let url = `${kgUrl}/queries?${searchParamStr}`;
@@ -129,8 +140,10 @@ async function getKGData(
     console.log(kgUrl);
     if (Array.isArray(stage)) {
       const fetchForStage = async (s) => {
-        let searchParams = { returnTotalResults: true, stage: s, size, from };
-        if (searchFilters) searchParams = { ...searchParams, searchFilters };
+        const searchParams = withSearchFilters(
+          { returnTotalResults: true, stage: s, size, from },
+          searchFilters
+        );
         const result = await queryKG(kgQuery, searchParams, auth);
         return result ? result.data : [];
       };
@@ -142,15 +155,15 @@ async function getKGData(
         cached[id] = mergeItems(primaryById[id], fallbackById[id]);
       }
     } else {
-      let searchParams = {
-        returnTotalResults: true,
-        stage: stage,
-        size: size,
-        from: from,
-      };
-      if (searchFilters) {
-        searchParams = { ...searchParams, searchFilters };
-      }
+      const searchParams = withSearchFilters(
+        {
+          returnTotalResults: true,
+          stage: stage,
+          size: size,
+          from: from,
+        },
+        searchFilters
+      );
       const result = await queryKG(kgQuery, searchParams, auth);
       if (result) {
         const items = result.data;
@@ -166,15 +179,15 @@ async function getKGData(
 }
 
 async function count(kgQuery, auth, searchFilters, stage = kgDefaultStage) {
-  let searchParams = {
-    returnTotalResults: true,
-    stage: stage,
-    size: 1,
-    from: 0,
-  };
-  if (searchFilters) {
-    searchParams = { ...searchParams, searchFilters };
-  }
+  const searchParams = withSearchFilters(
+    {
+      returnTotalResults: true,
+      stage: stage,
+      size: 1,
+      from: 0,
+    },
+    searchFilters
+  );
   const result = await queryKG(kgQuery, searchParams, auth);
   if (result) {
     return result.total;
