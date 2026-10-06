@@ -250,6 +250,35 @@ function PatchClampRecordingList(props) {
     () => d3.scaleLinear().domain([0, 100]).range([MARGIN, HEIGHT - MARGIN]),
     []
   );
+  // The grouping can place a tissue sample in more than one cluster, since a
+  // dataset usually lists several techniques. The scatter plot shows it once per
+  // cluster, but the table lists each sample once, with a dot for every cluster
+  // it belongs to.
+  const tableRows = useMemo(() => {
+    const bySample = new Map();
+    for (const cluster of scatterClusters) {
+      if (selectedClusters.length > 0 && !selectedClusters.includes(cluster.name)) {
+        continue;
+      }
+      for (const point of cluster.items) {
+        const id = point.tissueSample.id;
+        if (!bySample.has(id)) {
+          bySample.set(id, { tissueSample: point.tissueSample, points: [], clusterNames: [] });
+        }
+        const row = bySample.get(id);
+        row.points.push(point);
+        row.clusterNames.push(cluster.name);
+      }
+    }
+    return [...bySample.values()];
+  }, [scatterClusters, selectedClusters]);
+
+  // Hovering matches on the tissue sample rather than the individual point, so
+  // that hovering a table row highlights every point that sample contributes.
+  function isHovered(point) {
+    return hoveredPoint?.tissueSample.id === point.tissueSample.id;
+  }
+
   function isDimmed(point) {
     return selectedClusters.length > 0 && !selectedClusters.includes(point.groupLabel);
   }
@@ -264,23 +293,33 @@ function PatchClampRecordingList(props) {
       prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
   );
   }
-  function getClusterStats(clusterName) {
-    const samples = groups[clusterName] || [];
+  // Computed once per grouping rather than on every render of every comparison
+  // cell, which previously rescanned all samples for each cluster and category.
+  const clusterStats = useMemo(() => {
     const otherCategoryKeys = FILTER_PROPERTIES.filter((o) => o.key !== selectedCategory);
-
-    const uniqueValuesByCategory = {};
-    otherCategoryKeys.forEach((option) => {
-      const keyFnOther = FILTER_FUNCTION[option.key];
-      const values = new Set();
-      samples.forEach((tissueSample) => {
-        const result = keyFnOther(tissueSample);
-        const items = Array.isArray(result) ? result : [result];
-        items.forEach((v) => values.add(v));
+    const statsFor = (samples) => {
+      const uniqueValuesByCategory = {};
+      otherCategoryKeys.forEach((option) => {
+        const keyFnOther = FILTER_FUNCTION[option.key];
+        const values = new Set();
+        samples.forEach((tissueSample) => {
+          const result = keyFnOther(tissueSample);
+          const items = Array.isArray(result) ? result : [result];
+          items.forEach((v) => values.add(v));
+        });
+        uniqueValuesByCategory[option.key] = { label: option.label, values: Array.from(values) };
       });
-      uniqueValuesByCategory[option.key] = { label: option.label, values: Array.from(values) };
-    });
+      return { count: samples.length, uniqueValuesByCategory };
+    };
+    const stats = { byCluster: {}, empty: statsFor([]) };
+    for (const [clusterName, samples] of Object.entries(groups)) {
+      stats.byCluster[clusterName] = statsFor(samples);
+    }
+    return stats;
+  }, [groups, selectedCategory]);
 
-    return { count: samples.length, uniqueValuesByCategory };
+  function getClusterStats(clusterName) {
+    return clusterStats.byCluster[clusterName] || clusterStats.empty;
   }
   function isInComparison(tissueSample) {
     return comparisonList.some((ts) => ts.id === tissueSample.id);
@@ -522,7 +561,7 @@ function PatchClampRecordingList(props) {
 
             {scatterClusters.map((cluster) =>
               cluster.items.map((point) => {
-                const isHover = hoveredPoint === point;
+                const isHover = isHovered(point);
                 return (
                   <circle
                     key={`${cluster.name}-${point.tissueSample.id}`}
@@ -817,35 +856,36 @@ function PatchClampRecordingList(props) {
                 </tr>
               </thead>
               <tbody>
-                {scatterClusters
-                  .filter((cluster) => selectedClusters.length === 0 || selectedClusters.includes(cluster.name))
-                  .flatMap((cluster) =>
-                    cluster.items.map((point) => {
-                      const tissueSample = point.tissueSample;
-                      const isRowHovered = hoveredPoint === point;
-                      return (
+                {tableRows.map((row) => {
+                  const tissueSample = row.tissueSample;
+                  const isRowHovered = isHovered(row.points[0]);
+                  return (
                         <tr
-                          key={`${cluster.name}-${point.tissueSample.id}`}
-                          onMouseEnter={() => setHoveredPoint(point)}
+                          key={tissueSample.id}
+                          onMouseEnter={() => setHoveredPoint(row.points[0])}
                           onMouseLeave={() => setHoveredPoint(null)}
-                          onClick={() => setPanelPoint(point)}
+                          onClick={() => setPanelPoint(row.points[0])}
                           style={{
                             cursor: "pointer",
                             background: isRowHovered ? "#F5F5F0" : "transparent",
                           }}
                         >
                           <td style={compareCellStyle}>
-                            <span
-                              style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: "50%",
-                                backgroundColor: colorScale(cluster.name),
-                                display: "inline-block",
-                                marginRight: "8px",
-                              }}
-                            />
-                            {tissueSample.lookupLabel}
+                            {row.clusterNames.map((clusterName) => (
+                              <span
+                                key={clusterName}
+                                title={clusterName}
+                                style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: "50%",
+                                  backgroundColor: colorScale(clusterName),
+                                  display: "inline-block",
+                                  marginRight: "4px",
+                                }}
+                              />
+                            ))}
+                            <span style={{ marginLeft: "4px" }}>{tissueSample.lookupLabel}</span>
                           </td>
                           <td style={compareCellStyle}>{getSpecies(tissueSample)}</td>
                           <td style={compareCellStyle}>{getDatasetShortName(tissueSample)}</td>
@@ -872,9 +912,8 @@ function PatchClampRecordingList(props) {
                             </button>
                           </td>
                         </tr>
-                      );
-                    })
-                  )}
+                  );
+                })}
               </tbody>
             </table>
           </div>
