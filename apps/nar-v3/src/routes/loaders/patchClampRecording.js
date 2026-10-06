@@ -43,7 +43,14 @@ const query = buildKGQuery("TissueSample", [
       L("descendedFrom", [
         S("lookupLabel"),
         S("@type"),
-        R("isStateOf", "studiedState", [S("lookupLabel"), S("@id"), L("type/name")]),
+        // `species` here is the fallback for tissue samples that record none of
+        // their own: this reverse link reaches the subject the sample descends from.
+        R("isStateOf", "studiedState", [
+          S("lookupLabel"),
+          S("@id"),
+          L("type/name"),
+          L("species/name"),
+        ]),
       ]),
       L("age", [
         S("value"),

@@ -27,6 +27,14 @@ export const query = buildKGQuery("TissueSample", [
   S("lookupLabel", { sort: true }),
   L("anatomicalLocation/name"),
   L("species/name"),
+  // Not every tissue sample records a species of its own: for some the strain is
+  // held only by the subject the sample descends from, so retrieve that as well
+  // and let the display fall back to it.
+  L(
+    "studiedState",
+    [L("descendedFrom", [R("subject", "studiedState", [L("species/name")])])],
+    { expectSingle: false }
+  ),
   R(
     "belongsToDataset",
     "studiedSpecimen",
@@ -39,9 +47,6 @@ export const query = buildKGQuery("TissueSample", [
     ],
     { required: true }
   ),
-  S("repository", [
-  R("hasPart", "repository", [S("name"), S("IRI"), S("contentType")], { required: false }),
-])
 ]);
 
 export function getLoader(auth) {
@@ -49,7 +54,6 @@ export function getLoader(auth) {
     const stage = auth.isCurator ? ["IN_PROGRESS", "RELEASED"] : "RELEASED";
     const tissueSamplesPromise = getKGData("patch clamp recordings summary", query, auth, {}, stage);
 
-    console.log(tissueSamplesPromise);
     return { tissueSamples: tissueSamplesPromise };
   };
   return loader;

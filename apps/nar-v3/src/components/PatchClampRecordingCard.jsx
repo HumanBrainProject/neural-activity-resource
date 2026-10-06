@@ -49,8 +49,43 @@ function AgeDisplay(props) {
   }
 }
 
+// Some tissue samples record no species of their own; the strain is then held by
+// the subject the sample descends from, reached via the state it descended from.
+function speciesName(tissueSample) {
+  if (tissueSample.species?.name) {
+    return tissueSample.species.name;
+  }
+  for (const state of tissueSample.studiedState || []) {
+    const species = state.descendedFrom?.isStateOf?.species;
+    if (species) {
+      return species;
+    }
+  }
+  return "not available";
+}
+
+// `origin` records the biological origin of the tissue sample, which openMINDS
+// allows to be a cell type, an organ or an organism substance. Roughly half the
+// patch clamp samples give an organ ("brain") rather than a cell type, so the
+// label follows whatever the linked node actually is.
+const ORIGIN_LABELS = {
+  CellType: "Cell type",
+  Organ: "Organ",
+  OrganismSubstance: "Organism substance",
+};
+
+function originLabel(origin) {
+  const types = Array.isArray(origin?.type) ? origin.type : [origin?.type];
+  for (const type of types) {
+    const label = ORIGIN_LABELS[String(type).split("/").pop()];
+    if (label) {
+      return label;
+    }
+  }
+  return "Biological origin";
+}
+
 function PatchClampRecordingCard(props) {
-  console.log(props);
   const tissueSample = props.tissueSample;
   const tissueSampleCollectionState = tissueSample.studiedState[0].descendedFrom;
 
@@ -70,8 +105,8 @@ function PatchClampRecordingCard(props) {
         <dt>Location</dt>
         <dd>{tissueSample.anatomicalLocation[0].name}</dd>
         <dt>Species/strain</dt>
-        <dd>{tissueSample.species ? tissueSample.species.name : "not available"}</dd>
-        <dt>Cell type</dt>
+        <dd>{speciesName(tissueSample)}</dd>
+        <dt>{originLabel(tissueSample.origin)}</dt>
         <dd>{tissueSample.origin?.name ? tissueSample.origin.name : "not available"}</dd>
         <dt>Sex</dt>
         <dd>{tissueSample.biologicalSex ? tissueSample.biologicalSex: "not available"}</dd>
@@ -83,7 +118,10 @@ function PatchClampRecordingCard(props) {
         <dd>{tissueSample.studiedState[0].additionalRemarks}</dd>
         <dt>Part of collection:</dt>
         <dd>
-          {tissueSampleCollectionState.lookupLabel} ({tissueSampleCollectionState.isStateOf.type})
+          {tissueSampleCollectionState.lookupLabel}
+          {tissueSampleCollectionState.isStateOf?.type
+            ? ` (${tissueSampleCollectionState.isStateOf.type})`
+            : ""}
         </dd>
         <dt>Techniques</dt>
         <dd>{tissueSample.belongsToDataset.technique.join(", ")}</dd>
