@@ -19,11 +19,22 @@ limitations under the License.
 */
 
 
-import React from "react";
+import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 
-import { Avatar, CssBaseline, AppBar, Link, Toolbar, Tooltip, Typography, Container } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  CssBaseline,
+  AppBar,
+  Link,
+  Switch,
+  Toolbar,
+  Tooltip,
+  Typography,
+  Container,
+} from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { green } from "@mui/material/colors";
@@ -31,6 +42,7 @@ import { green } from "@mui/material/colors";
 import Home from "./routes/home";
 import ErrorPage from "./error-page";
 import { initAuth, checkPermissions } from "./auth";
+import { getCuratorView, setCuratorView } from "./viewMode";
 import Datasets from "./routes/datasets";
 import Dataset from "./routes/dataset";
 import PatchClampIndex from "./routes/patchClampRecordings";
@@ -96,6 +108,20 @@ function getRouter(auth) {
 
 export default function App(props) {
   const auth = props.auth;
+  const [curatorView, showCuratorView] = useState(getCuratorView);
+
+  // The router is built once: the loaders close over `auth`, and rebuilding it on every
+  // render would throw away the navigation state as soon as the toggle below is used.
+  const [router] = useState(() => getRouter(auth));
+
+  function handleCuratorViewChange(event) {
+    const enabled = event.target.checked;
+    // The loaders read the preference when they run, so revalidating is what makes the
+    // change visible: it re-runs the current route's loaders against the new stage.
+    setCuratorView(enabled);
+    showCuratorView(enabled);
+    router.revalidate();
+  }
 
   return (
     <React.StrictMode>
@@ -112,14 +138,34 @@ export default function App(props) {
                 EBRAINS: Neural Activity Resource (alpha)
               </Link>
             </Typography>
-            <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
-              <ManageAccountsIcon sx={{ ml: "auto", opacity: auth.isCurator ? 1 : 0.4 }} />
-            </Tooltip>
+            <Box sx={{ ml: "auto", display: "flex", alignItems: "center" }}>
+              {auth.isCurator && (
+                <Box sx={{ display: "flex", alignItems: "center", mr: 1 }}>
+                  {/* The label for the side you are not on is dimmed, so which view is
+                      active can be read at a glance rather than from the switch alone. */}
+                  <Typography variant="body2" sx={{ opacity: curatorView ? 0.5 : 1 }}>
+                    User view
+                  </Typography>
+                  <Switch
+                    checked={curatorView}
+                    onChange={handleCuratorViewChange}
+                    color="default"
+                    slotProps={{ input: { "aria-label": "Curator view" } }}
+                  />
+                  <Typography variant="body2" sx={{ opacity: curatorView ? 1 : 0.5 }}>
+                    Curator view
+                  </Typography>
+                </Box>
+              )}
+              <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
+                <ManageAccountsIcon sx={{ opacity: auth.isCurator ? 1 : 0.4 }} />
+              </Tooltip>
+            </Box>
           </Toolbar>
         </AppBar>
         <main>
           <Container maxWidth="xl">
-            <RouterProvider router={getRouter(auth)} />
+            <RouterProvider router={router} />
           </Container>
         </main>
       </ThemeProvider>
