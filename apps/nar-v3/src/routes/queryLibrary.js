@@ -121,10 +121,12 @@ const basicDatasetProperties = [
   ...[L("ethicsAssessment/name"), 
       L("license/shortName"), 
       S("releaseDate"), 
-      R("learningResource", "about",[
+      R("learningResource", 
+        "about",[
         S("name"),
-        L("IRI"),
-      ], MULTIPLE),
+        L("IRI", [], { required: true }),
+      ], 
+      {...MULTIPLE, type: "LearningResource"}),
     ],
 ];
 
