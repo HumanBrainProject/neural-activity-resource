@@ -16,10 +16,11 @@ limitations under the License.
 
 import { getKGData } from "../../datastore";
 import { ephysDatasetsQuery } from "../queryLibrary";
+import { stageForItems } from "../../viewMode";
 
 export function getLoader(auth) {
   const loader = async () => {
-    const stage = auth.isCurator ? ["IN_PROGRESS", "RELEASED"] : "RELEASED";
+    const stage = stageForItems(auth);
     const datasetsPromise = getKGData("datasets summary", ephysDatasetsQuery, auth, {}, stage);
     console.log(datasetsPromise);
     return { datasets: datasetsPromise };

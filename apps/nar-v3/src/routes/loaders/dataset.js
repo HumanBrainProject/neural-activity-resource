@@ -16,10 +16,11 @@ limitations under the License.
 
 import { getKGItem } from "../../datastore";
 import { basicDatasetQuery, patchClampDatasetQuery, techniquesQuery } from "../queryLibrary";
+import { stageForItems } from "../../viewMode";
 
 export function getLoader(auth) {
   const loader = async ({ params }) => {
-    const stage = auth.isCurator ? ["IN_PROGRESS", "RELEASED"] : "RELEASED";
+    const stage = stageForItems(auth);
     const techniques = await getKGItem(
       "datasets techniques",
       techniquesQuery,
