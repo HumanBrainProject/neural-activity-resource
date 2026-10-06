@@ -118,7 +118,16 @@ const fileProperties = [
 
 const basicDatasetProperties = [
   ...minimalDatasetProperties,
-  ...[L("ethicsAssessment/name"), L("license/shortName"), S("releaseDate")],
+  ...[L("ethicsAssessment/name"), 
+      L("license/shortName"), 
+      S("releaseDate"), 
+      R("learningResource", 
+        "about",[
+        S("name"),
+        L("IRI", [], { required: true }),
+      ], 
+      {...MULTIPLE, type: "LearningResource"}),
+    ],
 ];
 
 // The library of pre-defined queries
