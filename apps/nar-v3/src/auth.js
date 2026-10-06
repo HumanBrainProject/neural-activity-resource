@@ -141,26 +141,25 @@ function checkPermissions(auth) {
     ? "/dev-userinfo"
     : "https://corsproxy.apps.ebrains.eu/https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/userinfo";
   return fetch(userInfoUrl, config)
-    .then(response => response.json())
-    .then((userInfo) => {
-      //return auth.loadUserInfo().then((userInfo) => {
-
-
-      console.log(userInfo);
-      if (
-        userInfo.roles.group.includes(
-          "group-dataset-curators"
-        ) &&
-        userInfo.roles.group.includes(
-          "group-in-depth-curators"
-        )
-      ) {
-        console.log("User is a curator");
-        auth.isCurator = true;
-      } else {
-        console.log("User is not a curator");
-        auth.isCurator = false;
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`userinfo request returned ${response.status}`);
       }
+      return response.json();
+    })
+    .then((userInfo) => {
+      // An expired or rejected token still yields a JSON body, but one without
+      // `roles`, so read the groups defensively rather than assuming the shape.
+      const groups = userInfo.roles?.group || [];
+      auth.isCurator =
+        groups.includes("group-dataset-curators") && groups.includes("group-in-depth-curators");
+      console.log(auth.isCurator ? "User is a curator" : "User is not a curator");
+    })
+    .catch((err) => {
+      // The app is rendered only once this promise settles, so a failure here
+      // must not reject: treat the user as a non-curator and carry on.
+      console.warn("Could not determine curator status, assuming not a curator.", err);
+      auth.isCurator = false;
     });
 }
 
