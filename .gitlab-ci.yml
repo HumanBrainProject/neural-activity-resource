@@ -12,6 +12,16 @@ test_app:
     - docker-runner
   image: docker-registry.ebrains.eu/neuralactivity/node:22-alpine
 
+lint_app:
+  stage: test
+  script:
+    - cd apps/nar-v3
+    - npm ci
+    - npm run lint  # ESLint, with warnings treated as failures
+  tags:
+    - docker-runner
+  image: docker-registry.ebrains.eu/neuralactivity/node:22-alpine
+
 build_image_production:
   stage: build
   only:
