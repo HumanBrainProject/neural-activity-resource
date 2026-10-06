@@ -86,12 +86,16 @@ async function queryKG(kgQuery, searchParams, auth) {
   const config = buildRequestConfig(auth, "POST", JSON.stringify(kgQuery));
   if (config) {
     const response = await fetch(url, config);
-    if (response.ok) {
-      const result = await response.json();
-      return result;
-    } else {
-      return null;
+    if (!response.ok) {
+      // Returning null here showed up as a count of zero or an empty table, with nothing
+      // to say the query had failed. Throwing lets the errorElement on each route's
+      // <Await> report it instead.
+      throw new Error(
+        `KG query failed: ${response.status} ${response.statusText} (${searchParamStr})`
+      );
     }
+    const result = await response.json();
+    return result;
   } else {
     return null;
   }
