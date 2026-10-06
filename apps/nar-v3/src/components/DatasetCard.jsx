@@ -21,7 +21,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Markdown from "react-markdown";
-
+import { Tooltip, Link, Box } from "@mui/material";
 import { getKGSearchUrl } from "../utility";
 import SubjectCard from "./SubjectCard";
 import SlicePreparationCard from "./SlicePreparationCard";
@@ -165,17 +165,17 @@ function DatasetCard(props) {
           sx={{ marginLeft: 2 }}
         >
           View in KG Search
-        </Button>
-        {dataset.learningResource && dataset.learningResource.length > 0 && (
+        </Button>               
+        {(dataset.learningResource || []).map((resource, i, all) => (
           <Button
-            href={dataset.learningResource[0].IRI || dataset.learningResource[1]?.IRI}
+            href={resource.IRI}
             target="_blank"
             variant="outlined"
             sx={{ marginLeft: 2 }}
           >
-            Data reuse example
+            {all.length > 1 ? `Data reuse example ${i + 1}` : "Data reuse example"}
           </Button>
-        )}        
+        ))}        
       </h1>
       <Typography variant="h6" gutterBottom>
         {formatAuthors(dataset)}
