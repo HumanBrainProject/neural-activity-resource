@@ -17,13 +17,11 @@ limitations under the License.
 import { count } from "../../datastore";
 import { query as patchClampRecordingsQuery } from "./patchClampRecordings";
 import { ephysDatasetsQuery } from "../queryLibrary";
+import { stageForCounts } from "../../viewMode";
 
 export function getLoader(auth) {
   const loader = async () => {
-    let stage = "RELEASED";
-    if (auth.isCurator) {
-      stage = "IN_PROGRESS";
-    }
+    const stage = stageForCounts(auth);
     const statisticsPromise = Promise.all([
       count(patchClampRecordingsQuery, auth, {}, stage),
       count(ephysDatasetsQuery, auth, {}, stage),

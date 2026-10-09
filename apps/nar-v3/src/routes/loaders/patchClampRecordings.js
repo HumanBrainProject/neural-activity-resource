@@ -21,6 +21,7 @@ import {
   reverseLinkProperty as R,
 } from "../../queries";
 import { getKGData } from "../../datastore";
+import { stageForItems } from "../../viewMode";
 
 export const query = buildKGQuery("TissueSample", [
   S("@id"),
@@ -51,7 +52,7 @@ export const query = buildKGQuery("TissueSample", [
 
 export function getLoader(auth) {
   const loader = async () => {
-    const stage = auth.isCurator ? ["IN_PROGRESS", "RELEASED"] : "RELEASED";
+    const stage = stageForItems(auth);
     const tissueSamplesPromise = getKGData("patch clamp recordings summary", query, auth, {}, stage);
 
     return { tissueSamples: tissueSamplesPromise };
