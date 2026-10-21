@@ -23,6 +23,11 @@ import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 
+// EBRAINS fonts and design tokens. vars.css is @font-face rules plus :root custom properties
+// only; output.css adds a Tailwind preflight that would reset the bare <h1>-<h3> headings the
+// cards use. The deep path is required: the package's "main" points at a file it doesn't ship.
+import "@ebrains/assets/styles/vars.css";
+
 import {
   Avatar,
   Box,
