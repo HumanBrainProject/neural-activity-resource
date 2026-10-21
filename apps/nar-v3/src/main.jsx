@@ -22,14 +22,14 @@ limitations under the License.
 import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { EdsHeader, EdsFooter } from "@ebrains/react";
+import { EdsHeader, EdsFooter, EdsSwitch } from "@ebrains/react";
 
 // EBRAINS fonts and design tokens. vars.css is @font-face rules plus :root custom properties
 // only; output.css adds a Tailwind preflight that would reset the bare <h1>-<h3> headings the
 // cards use. The deep path is required: the package's "main" points at a file it doesn't ship.
 import "@ebrains/assets/styles/vars.css";
 
-import { Box, CssBaseline, Link, Switch, Tooltip, Typography, Container } from "@mui/material";
+import { Box, CssBaseline, Link, Tooltip, Typography, Container } from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 
@@ -133,7 +133,9 @@ export default function App(props) {
   const [router] = useState(() => getRouter(auth));
 
   function handleCuratorViewChange(event) {
-    const enabled = event.target.checked;
+    // eds-switch emits its own "uiswitch" event carrying { value }, rather than a DOM
+    // change event on an input, so the new state comes from the detail.
+    const enabled = event.detail.value;
     // The loaders read the preference when they run, so revalidating is what makes the
     // change visible: it re-runs the current route's loaders against the new stage.
     setCuratorView(enabled);
@@ -159,24 +161,20 @@ export default function App(props) {
             sx={{ display: "flex", alignItems: "center", color: "common.white", pr: 2 }}
           >
             {auth.isCurator && (
-              <Box sx={{ display: "flex", alignItems: "center", mr: 1 }}>
-                {/* The label for the side you are not on is dimmed, so which view is
-                    active can be read at a glance rather than from the switch alone. */}
-                <Typography variant="body2" sx={{ opacity: curatorView ? 0.5 : 1 }}>
-                  User view
-                </Typography>
-                <Switch
+              // The header gives its actions region a fixed 250px, which is narrower than the
+              // switch and its two labels together, so each label wraps onto two lines. Keeping
+              // them on one line works from medium screens up, but below that the switch then
+              // runs into the EBRAINS wordmark, so there the wrapping is the better of the two.
+              // white-space is inherited, and inherited properties cross into a shadow root, so
+              // setting it here reaches the labels inside eds-switch.
+              <Box sx={{ mr: 1, whiteSpace: { xs: "normal", md: "nowrap" } }}>
+                <EdsSwitch
                   checked={curatorView}
-                  onChange={handleCuratorViewChange}
-                  color="default"
-                  slotProps={{ input: { "aria-label": "Curator view" } }}
-                  // The default track is black at low opacity, which disappears into the black
-                  // header and leaves the thumb looking like a stray dot rather than a switch.
-                  sx={{ "& .MuiSwitch-track": { backgroundColor: "common.white", opacity: 0.3 } }}
+                  labelOff="User view"
+                  labelOn="Curator view"
+                  variant="toggle"
+                  onUiswitch={handleCuratorViewChange}
                 />
-                <Typography variant="body2" sx={{ opacity: curatorView ? 1 : 0.5 }}>
-                  Curator view
-                </Typography>
               </Box>
             )}
             <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
