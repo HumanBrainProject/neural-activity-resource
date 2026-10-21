@@ -22,6 +22,8 @@ describe("test with real KG queries", () => {
       {},
       { timeout: 10000 }
     );
-    expect(parseInt(datasetCountChip.textContent)).toBeGreaterThan(0);
+    // eds-tag renders its label inside a shadow root, so the host element's textContent is
+    // empty and the count has to be read from the attribute.
+    expect(parseInt(datasetCountChip.getAttribute("label"))).toBeGreaterThan(0);
   });
 });

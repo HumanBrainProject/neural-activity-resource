@@ -30,7 +30,7 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
-import Chip from "@mui/material/Chip";
+import { EdsTag } from "@ebrains/react";
 
 import ProgressIndicator from "../components/ProgressIndicator";
 
@@ -54,7 +54,7 @@ function ModalityCard(props) {
       <CardMedia component="img" height="200" image={image} title={label} />
       <CardContent>
         <Typography gutterBottom variant="h5" component="h2">
-          {label} <Chip label={count} title={`${label} count`} />
+          {label} <EdsTag label={String(count)} size="small" title={`${label} count`} />
         </Typography>
       </CardContent>
     </>
