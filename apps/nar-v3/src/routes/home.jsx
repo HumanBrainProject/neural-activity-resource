@@ -22,6 +22,7 @@ limitations under the License.
 import React from "react";
 import { Await, useLoaderData, Link as RouterLink } from "react-router";
 
+import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import CardMedia from "@mui/material/CardMedia";
@@ -48,17 +49,30 @@ import ProgressIndicator from "../components/ProgressIndicator";
 function ModalityCard(props) {
   const { label, image, path, count } = props;
 
+  const content = (
+    <>
+      <CardMedia component="img" height="200" image={image} title={label} />
+      <CardContent>
+        <Typography gutterBottom variant="h5" component="h2">
+          {label} <Chip label={count} title={`${label} count`} />
+        </Typography>
+      </CardContent>
+    </>
+  );
+
   return (
     <Grid key={label} size={{ xs: 12, sm: 6, md: 4 }}>
       <Card sx={{ height: "100%" }}>
-        <CardActionArea component={RouterLink} to={path}>
-          <CardMedia component="img" height="200" image={image} title={label} />
-          <CardContent>
-            <Typography gutterBottom variant="h5" component="h2">
-              {label} <Chip label={count} title={`${label} count`} />
-            </Typography>
-          </CardContent>
-        </CardActionArea>
+        {path ? (
+          <CardActionArea component={RouterLink} to={path}>
+            {content}
+          </CardActionArea>
+        ) : (
+          // A modality with no view yet has nowhere to link to. Leaving it clickable
+          // landed the visitor on the error page, which says nothing about the
+          // modality being planned rather than broken.
+          <Box sx={{ opacity: 0.55 }}>{content}</Box>
+        )}
       </Card>
     </Grid>
   );
@@ -89,39 +103,34 @@ export default function Home() {
                 />
                 <ModalityCard
                   label="Extracellular recording"
-                  path="/extracellular"
                   image="/images/640px-Utah_array_pat5215088.jpg"
                   count={"coming soon"}
                 />
                 <ModalityCard
                   label="Intracellular sharp-electrode recording"
-                  path="/sharp-electrode"
                   image="/images/320px-Microscope_for_Electrophysiological_Research_and_Recording_Equipment.jpg"
                   count={"coming soon"}
                 />
                 <ModalityCard
                   label="ECoG"
-                  path="/ecog"
                   image="/images/electrocorticography.png"
                   count={"coming soon"}
                 />
                 <ModalityCard
                   label="EEG"
-                  path="/eeg"
                   image="/images/Human_EEG_with_prominent_alpha-rhythm.png"
                   count={"coming soon"}
                 />
                 <ModalityCard
                   label="Two-photon calcium imaging"
-                  path="/2-photon"
                   image="/images/calcium_imaging.png"
                   count={"coming soon"}
                 />
-                <ModalityCard 
-                  label="fMRI" 
-                  path="/fmri" 
-                  image="/images/1206_FMRI.jpg" 
-                  count={"coming soon"} />
+                <ModalityCard
+                  label="fMRI"
+                  image="/images/1206_FMRI.jpg"
+                  count={"coming soon"}
+                />
               </Grid>
             </Container>
           );
