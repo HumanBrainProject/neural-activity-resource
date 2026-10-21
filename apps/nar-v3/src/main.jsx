@@ -42,7 +42,6 @@ import {
 } from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { green } from "@mui/material/colors";
 
 import Home from "./routes/home";
 import ErrorPage from "./error-page";
@@ -58,8 +57,16 @@ import { getLoader as datasetLoader } from "./routes/loaders/dataset";
 import { getLoader as patchClampIndexLoader } from "./routes/loaders/patchClampRecordings";
 import { getLoader as patchClampLoader } from "./routes/loaders/patchClampRecording";
 
+// Colours and font stacks come from the EBRAINS design tokens in @ebrains/assets, named in a
+// comment beside each one. They are written out as literals rather than as var(--token) because
+// MUI derives `light`, `dark` and `contrastText` from each `main` colour, and it cannot compute
+// those from a CSS custom property.
 const theme = createTheme({
   typography: {
+    // --plex-sans. EDS sets body and interface text in IBM Plex Sans, display headings in Inter.
+    fontFamily: '"IBM Plex Sans", Inter, Helvetica, Arial, sans-serif',
+    // The EDS heading scale starts at 42px and climbs to 83px, which suits a landing page rather
+    // than the dense provenance cards, so keep the sizes and take only the font family.
     h2: {
       fontSize: "1.6rem",
     },
@@ -72,10 +79,26 @@ const theme = createTheme({
   },
   palette: {
     primary: {
-      main: green[700],
+      main: "#07140D", // --brand-black, which EDS uses for primary surfaces and text
+    },
+    secondary: {
+      main: "#00FF9D", // --brand-green, reserved for accents and calls to action
     },
     background: {
-      default: "#f7f7f7",
+      default: "#f8f8f8", // --grey-100
+    },
+    text: {
+      primary: "#07140D", // --brand-black
+      secondary: "#6e6e6e", // --grey-600
+    },
+    success: {
+      main: "#007734", // --green-800
+    },
+    warning: {
+      main: "#636313", // --yellow-900
+    },
+    error: {
+      main: "#d01111", // --red-700
     },
   },
 });

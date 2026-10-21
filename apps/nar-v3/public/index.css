@@ -1,3 +1,7 @@
+/* The notch cut out of each arrow is drawn as a border in the page background colour, so the
+   #f8f8f8 below has to track theme.palette.background.default in src/main.jsx (EDS --grey-100).
+   If they drift apart the notch shows up as a pale wedge on the arrow. */
+
 .pointer-right {
   width: 40px;
   height: 100px;
@@ -12,7 +16,7 @@
   bottom: 0;
   width: 0;
   height: 0;
-  border-left: 15px solid rgb(247, 247, 247);
+  border-left: 15px solid #f8f8f8;
   border-top: 50px solid transparent;
   border-bottom: 50px solid transparent;
 }
@@ -64,7 +68,7 @@
   bottom: 0;
   width: 0;
   height: 0;
-  border-right: 15px solid rgb(247, 247, 247);
+  border-right: 15px solid #f8f8f8;
   border-top: 50px solid transparent;
   border-bottom: 50px solid transparent;
 }
