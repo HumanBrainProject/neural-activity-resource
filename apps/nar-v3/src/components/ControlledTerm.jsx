@@ -23,8 +23,9 @@ limitations under the License.
 */
 
 
-import Tooltip from "@mui/material/Tooltip";
 import Markdown from "react-markdown";
+
+import Tooltip from "./Tooltip";
 
 function ControlledTerm(props) {
   if (props.term) {
@@ -32,8 +33,8 @@ function ControlledTerm(props) {
       const parts = [props.term.definition, props.term.description].filter(Boolean);
       const tooltipContent = parts.join("\n\n");
       return (
-        <Tooltip title={<Markdown components={{a: ({node, ...p}) => <a {...p} style={{color: "lightblue"}} />}}>{tooltipContent}</Markdown>}> {/* eslint-disable-line no-unused-vars */}
-          <span style={{color: "darkgreen"}}>{props.term.name}</span>
+        <Tooltip content={<Markdown>{tooltipContent}</Markdown>}>
+          <span className="controlled-term">{props.term.name}</span>
         </Tooltip>
       );
     } else {

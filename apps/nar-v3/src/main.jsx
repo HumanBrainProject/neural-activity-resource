@@ -31,10 +31,11 @@ import { EdsHeader, EdsFooter, EdsSwitch } from "@ebrains/react";
 import "@ebrains/assets/styles/output.css";
 import "./base.css";
 
-import { Box, CssBaseline, Link, Tooltip, Typography, Container } from "@mui/material";
-import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
+import { Box, CssBaseline, Link, Typography, Container } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 
+import CuratorIcon from "./components/CuratorIcon";
+import Tooltip from "./components/Tooltip";
 import Home from "./routes/home";
 import ErrorPage from "./error-page";
 import { initAuth, checkPermissions } from "./auth";
@@ -179,8 +180,8 @@ export default function App(props) {
                 />
               </Box>
             )}
-            <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
-              <ManageAccountsIcon sx={{ opacity: auth.isCurator ? 1 : 0.4 }} />
+            <Tooltip content={auth.isCurator ? "Curator" : "Not a curator"}>
+              <CuratorIcon faded={!auth.isCurator} />
             </Tooltip>
           </Box>
         </EdsHeader>
