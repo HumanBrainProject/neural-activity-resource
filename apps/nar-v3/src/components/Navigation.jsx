@@ -22,8 +22,9 @@ limitations under the License.
 */
 
 
-import { Toolbar } from "@mui/material";
 import { EdsBreadcrumb } from "@ebrains/react";
+
+import "../shell.css";
 import { useLocation } from "react-router";
 
 import { useEdsLinkClick } from "../edsLinks";
@@ -45,9 +46,9 @@ function Navigation(props) {
   }
 
   return (
-    <Toolbar onClick={handleClick}>
+    <div className="breadcrumb-bar" onClick={handleClick}>
       <EdsBreadcrumb items={items} aria-label="breadcrumb" />
-    </Toolbar>
+    </div>
   );
 }
 

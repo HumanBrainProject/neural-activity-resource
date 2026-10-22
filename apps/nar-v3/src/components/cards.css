@@ -33,3 +33,26 @@ between the steps of its scale.
 .data-file-visualizer {
   padding-top: 64px;
 }
+
+/*
+20px at weight 500, which is what MUI's h6 gave the authors line, with the space it put below it.
+*/
+.dataset-authors {
+  margin: 0 0 0.35em;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+/*
+A link that takes the colour of the text around it, underlining only on hover. base.css hands
+bare anchors back to the browser, which would draw this one in the browser's blue.
+*/
+.plain-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plain-link:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,82 @@
+/*
+The application shell: the strip carrying its name, the width the pages are held to, and the
+room left below the content for the footer.
+*/
+
+/*
+The design system's .container is never capped, so the cap MUI's Container gave the shell is
+kept here. 1536px is its "xl"; the home page holds itself to 1200px inside this.
+*/
+.page-container {
+  max-width: 1536px;
+}
+
+.app-title-strip {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-block: 8px;
+}
+
+/*
+20px at weight 500 is what MUI's h6 gave this. The design system's nearest steps are f-ui-01 at
+18px and f-heading-06 at 22px in a light weight, and neither is this, so the size stays as it
+was rather than the application's name changing on the way past.
+*/
+.app-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 32px;
+  /* noWrap: a long name is cut rather than folded onto a second line. */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-title a:hover {
+  text-decoration: underline;
+}
+
+/* The footer is a solid dark band, so the page needs room below its last element. */
+.app-main {
+  padding-bottom: 48px;
+}
+
+/* The header's own actions region, at its right-hand end. */
+.header-actions {
+  padding-right: 16px;
+}
+
+/*
+The header gives its actions region a fixed 250px, which is narrower than the switch and its two
+labels together, so each label wraps onto two lines. Keeping them on one line works from medium
+screens up, but below that the switch runs into the EBRAINS wordmark. white-space is inherited,
+and inherited properties cross into a shadow root, so this reaches the labels inside eds-switch.
+*/
+.curator-toggle {
+  margin-right: 8px;
+  white-space: normal;
+}
+
+@media (min-width: 900px) {
+  .curator-toggle {
+    white-space: nowrap;
+  }
+}
+
+/* The bar holding the breadcrumbs, which was a MUI Toolbar. */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding-inline: 24px;
+}
+
+/* A route still loading: the indicator is centred in the space the page will fill. */
+.progress-indicator {
+  min-height: 100vh;
+}

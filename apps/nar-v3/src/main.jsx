@@ -30,8 +30,9 @@ import { EdsHeader, EdsFooter, EdsSwitch } from "@ebrains/react";
 // The deep paths are required: the package's "main" points at a file it doesn't ship.
 import "@ebrains/assets/styles/output.css";
 import "./base.css";
+import "./shell.css";
 
-import { Box, CssBaseline, Link, Typography, Container } from "@mui/material";
+import { CssBaseline } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 
 import CuratorIcon from "./components/CuratorIcon";
@@ -159,10 +160,7 @@ export default function App(props) {
               stays in the light DOM, so it inherits the page's near-black body colour rather
               than the white the header uses inside its shadow root: on the black bar that would
               be invisible, hence the explicit colour here. */}
-          <Box
-            slot="actions"
-            sx={{ display: "flex", alignItems: "center", color: "common.white", pr: 2 }}
-          >
+          <div slot="actions" className="flex items-center text-inverse header-actions">
             {auth.isCurator && (
               // The header gives its actions region a fixed 250px, which is narrower than the
               // switch and its two labels together, so each label wraps onto two lines. Keeping
@@ -170,7 +168,7 @@ export default function App(props) {
               // runs into the EBRAINS wordmark, so there the wrapping is the better of the two.
               // white-space is inherited, and inherited properties cross into a shadow root, so
               // setting it here reaches the labels inside eds-switch.
-              <Box sx={{ mr: 1, whiteSpace: { xs: "normal", md: "nowrap" } }}>
+              <div className="curator-toggle">
                 <EdsSwitch
                   checked={curatorView}
                   labelOff="User view"
@@ -178,42 +176,40 @@ export default function App(props) {
                   variant="toggle"
                   onUiswitch={handleCuratorViewChange}
                 />
-              </Box>
+              </div>
             )}
             <Tooltip content={auth.isCurator ? "Curator" : "Not a curator"}>
               <CuratorIcon faded={!auth.isCurator} />
             </Tooltip>
-          </Box>
+          </div>
         </EdsHeader>
         {/* eds-header carries the EBRAINS identity but has no slot for an application name, so
             the app's own title gets a strip of its own beneath it. */}
-        <Box sx={{ borderBottom: 1, borderColor: "divider", py: 1 }}>
-          <Container maxWidth="xl">
-            <Typography variant="h6" component="p" noWrap>
+        <div className="app-title-strip">
+          <div className="container page-container">
+            <p className="app-title">
               {/* This strip sits outside RouterProvider, so there is no router context for a
                   RouterLink to read. A real href keeps the link openable in a new tab, while a
                   plain click goes through the router rather than reloading the app. */}
-              <Link
+              <a
                 href="/"
-                underline="hover"
-                color="inherit"
                 onClick={(event) => {
                   event.preventDefault();
                   router.navigate("/");
                 }}
               >
                 Neural Activity Resource
-              </Link>
-            </Typography>
-          </Container>
-        </Box>
+              </a>
+            </p>
+          </div>
+        </div>
         {/* The footer is a solid dark band, so the page needs room below its last element
             before it begins. Nothing inside the routes provides that. */}
-        <Box component="main" sx={{ pb: 6 }}>
-          <Container maxWidth="xl">
+        <main className="app-main">
+          <div className="container page-container">
             <RouterProvider router={router} />
-          </Container>
-        </Box>
+          </div>
+        </main>
         <EdsFooter
           columns={[
             {

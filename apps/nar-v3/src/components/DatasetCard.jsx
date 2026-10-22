@@ -17,7 +17,6 @@ limitations under the License.
 */
 
 import { useState } from "react";
-import Typography from "@mui/material/Typography";
 import Markdown from "react-markdown";
 import { EdsLink } from "@ebrains/react";
 
@@ -180,9 +179,7 @@ function DatasetCard(props) {
           />
         ))}
       </div>
-      <Typography variant="h6" gutterBottom>
-        {formatAuthors(dataset)}
-      </Typography>
+      <p className="dataset-authors">{formatAuthors(dataset)}</p>
       <div className="flex items-center gap-x-16">
         <div>
           <b>Licence: </b>
