@@ -19,7 +19,6 @@ limitations under the License.
 */
 
 
-import Grid from "@mui/material/Grid";
 import { EdsTag } from "@ebrains/react";
 
 import { useEdsLinkClick } from "../edsLinks";
@@ -30,28 +29,25 @@ function ModalityCard(props) {
   const handleClick = useEdsLinkClick();
 
   return (
-    // The card carries its own grid cell, as it did when it lived in the home route. The grid
-    // is the last of the layout still coming from MUI.
-    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-      {/* eds-card-title renders a real anchor, so without this the card would reload the app. */}
-      <article
-        className={path ? "modality-card" : "modality-card modality-card--inert"}
-        onClick={handleClick}
-      >
-        {/* The photographs are decorative; the card is named by its title. */}
-        <img className="modality-card__image" src={image} alt="" />
-        <div className="modality-card__body">
-          {/* eds-tag defaults to the "brand" intent, which is brand-green text on whatever is
-              behind it: about 1.4 to 1 against this white card. "primary" is the near-black. */}
-          <EdsTag label={String(count)} size="small" intent="primary" title={`${label} count`} />
-          {/* eds-card-title has no React wrapper, only the six whole-card components do, so the
-              element is used directly. Given no url it renders plain text and no pointer. Its
-              intent defaults to "secondary", which colours the text white for the green or black
-              card EDS expects to be behind it; on this white one it has to be told otherwise. */}
-          <eds-card-title title={label} url={path} size="small" intent="primary" />
-        </div>
-      </article>
-    </Grid>
+    // eds-card-title renders a real anchor, so without this the card would reload the app. The
+    // grid cell this used to carry is now the home page's own, in home.css.
+    <article
+      className={path ? "modality-card" : "modality-card modality-card--inert"}
+      onClick={handleClick}
+    >
+      {/* The photographs are decorative; the card is named by its title. */}
+      <img className="modality-card__image" src={image} alt="" />
+      <div className="modality-card__body">
+        {/* eds-tag defaults to the "brand" intent, which is brand-green text on whatever is
+            behind it: about 1.4 to 1 against this white card. "primary" is the near-black. */}
+        <EdsTag label={String(count)} size="small" intent="primary" title={`${label} count`} />
+        {/* eds-card-title has no React wrapper, only the six whole-card components do, so the
+            element is used directly. Given no url it renders plain text and no pointer. Its
+            intent defaults to "secondary", which colours the text white for the green or black
+            card EDS expects to be behind it; on this white one it has to be told otherwise. */}
+        <eds-card-title title={label} url={path} size="small" intent="primary" />
+      </div>
+    </article>
   );
 }
 

@@ -17,23 +17,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { Box, useMediaQuery } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { EdsTable } from "@ebrains/react";
 
 import { useEdsLinkClick } from "../edsLinks";
+import { useMediaQuery } from "../useMediaQuery";
 import { buildRows } from "../datasetRows";
 
 function DatasetList(props) {
   const handleClick = useEdsLinkClick();
-  const theme = useTheme();
   // eds-table lays its columns out at equal widths and never scrolls sideways, so five columns
   // of these lengths are unreadable on a narrow screen. Its card view puts one dataset in each
-  // card, which is legible at any width, so that is what narrow screens get.
-  const narrow = useMediaQuery(theme.breakpoints.down("md"));
+  // card, which is legible at any width, so that is what narrow screens get. 900px is where the
+  // design system's lg begins, and is also where this switched when MUI's breakpoints drove it.
+  const narrow = useMediaQuery("(max-width: 899px)");
 
   return (
-    <Box onClick={handleClick}>
+    <div onClick={handleClick}>
       {/* Sorting stays off. The Name cell holds markup and the table compares cells as strings,
           so ordering by that column would order by the href the markup starts with. */}
       <EdsTable
@@ -43,7 +42,7 @@ function DatasetList(props) {
         searchEnabled
         rowsPerPage={20}
       />
-    </Box>
+    </div>
   );
 }
 

@@ -22,11 +22,10 @@ limitations under the License.
 import React from "react";
 import { Await, useLoaderData } from "react-router";
 
-import Grid from "@mui/material/Grid";
-import Container from "@mui/material/Container";
-
 import ModalityCard from "../components/ModalityCard";
 import ProgressIndicator from "../components/ProgressIndicator";
+
+import "./home.css";
 
 // function getModalityCount(modality) {
 //   console.log(modality);
@@ -48,8 +47,8 @@ export default function Home() {
       <Await resolve={data.counts} errorElement={<p>Error loading statistics.</p>}>
         {([patchClampCounts, datasetCounts]) => {
           return (
-            <Container maxWidth="lg" sx={{ paddingTop: 8, paddingBottom: 8 }}>
-              <Grid container spacing={4}>
+            <div className="container home-page">
+              <div className="modality-grid">
                 <ModalityCard
                   label="All neural activity datasets"
                   path="/datasets"
@@ -88,13 +87,9 @@ export default function Home() {
                   image="/images/calcium_imaging.png"
                   count={"coming soon"}
                 />
-                <ModalityCard
-                  label="fMRI"
-                  image="/images/1206_FMRI.jpg"
-                  count={"coming soon"}
-                />
-              </Grid>
-            </Container>
+                <ModalityCard label="fMRI" image="/images/1206_FMRI.jpg" count={"coming soon"} />
+              </div>
+            </div>
           );
         }}
       </Await>

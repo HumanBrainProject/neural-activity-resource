@@ -25,3 +25,18 @@ if (typeof ShadowRoot !== "undefined" && !("adoptedStyleSheets" in ShadowRoot.pr
     },
   });
 }
+
+// jsdom does not implement matchMedia, which useMediaQuery subscribes to. Nothing here depends
+// on a query matching, so it always answers no and never fires.
+if (!window.matchMedia) {
+  window.matchMedia = (query) => ({
+    media: query,
+    matches: false,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  });
+}
