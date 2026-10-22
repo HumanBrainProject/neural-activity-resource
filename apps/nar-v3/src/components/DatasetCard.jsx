@@ -17,7 +17,6 @@ limitations under the License.
 */
 
 import { useState } from "react";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Markdown from "react-markdown";
 import { EdsLink } from "@ebrains/react";
@@ -30,6 +29,7 @@ import CellPatchingCard from "./CellPatchingCard";
 import PatchedCellCard from "./PatchedCellCard";
 import RecordingCard from "./RecordingCard";
 import DataFileCard from "./DataFileCard";
+import "./cards.css";
 
 function DatasetCard(props) {
   const dataset = props.dataset;
@@ -161,7 +161,7 @@ function DatasetCard(props) {
           dataset's title with the link labels run on to the end of it. Both leave the site, and
           eds-link's `external` gives them rel="noopener noreferrer" as well as a new tab; the
           arrow says so before the link is followed. */}
-      <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
+      <div className="flex flex-wrap items-center gap-x-16 gap-y-8 mb-16">
         <EdsLink
           url={getKGSearchUrl(dataset["@id"] || dataset.id)}
           label="View in KG Search"
@@ -179,11 +179,11 @@ function DatasetCard(props) {
             external
           />
         ))}
-      </Stack>
+      </div>
       <Typography variant="h6" gutterBottom>
         {formatAuthors(dataset)}
       </Typography>
-      <Stack direction="row" spacing={2} alignItems="center">
+      <div className="flex items-center gap-x-16">
         <div>
           <b>Licence: </b>
           {dataset.license}
@@ -200,16 +200,11 @@ function DatasetCard(props) {
           <b>Released: </b>
           {dataset.releaseDate}
         </div>
-      </Stack>
+      </div>
       <Markdown>{dataset.description || dataset.isVersionOf.description}</Markdown>
 
       {subjects ? (
-        <Stack
-          direction="column"
-          alignItems="center"
-          spacing={2}
-          sx={{ marginBottom: 5, marginTop: 3 }}
-        >
+        <div className="flex flex-col items-center gap-y-16 dataset-hierarchy">
           <SubjectCard subjects={subjects} index={subjectIndex} setIndex={setSubjectIndex} />
 
           <SlicePreparationCard activity={getSlicePreparation(subjectIndex)} />
@@ -228,7 +223,7 @@ function DatasetCard(props) {
           />
 
           <DataFileCard fileObjects={getDataFiles(subjectIndex, sliceIndex, stimulationIndex)} index={fileIndex} setIndex={setFileIndex} />
-        </Stack>
+        </div>
       ) : (
         ""
       )}

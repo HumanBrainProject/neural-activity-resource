@@ -26,13 +26,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import Stack from "@mui/material/Stack";
 
 function Connection() {
   return (
-    <Stack direction="row" justifyContent="center">
+    <div className="flex justify-center">
       <div className="triangle-down" />
-    </Stack>
+    </div>
   );
 }
 
