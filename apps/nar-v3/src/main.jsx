@@ -204,11 +204,13 @@ export default function App(props) {
             </Typography>
           </Container>
         </Box>
-        <main>
+        {/* The footer is a solid dark band, so the page needs room below its last element
+            before it begins. Nothing inside the routes provides that. */}
+        <Box component="main" sx={{ pb: 6 }}>
           <Container maxWidth="xl">
             <RouterProvider router={router} />
           </Container>
-        </main>
+        </Box>
         <EdsFooter
           columns={[
             {
