@@ -17,10 +17,10 @@ limitations under the License.
 */
 
 import { useState } from "react";
-import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Markdown from "react-markdown";
+import { EdsLink } from "@ebrains/react";
 
 import { getKGSearchUrl } from "../utility";
 import SubjectCard from "./SubjectCard";
@@ -156,28 +156,30 @@ function DatasetCard(props) {
 
   return (
     <div>
-      <h1>
-        {dataset.fullName || dataset.isVersionOf.fullName}
-        <Button
-          href={getKGSearchUrl(dataset["@id"] || dataset.id)}
-          target="_blank"
-          variant="outlined"
-          sx={{ marginLeft: 2 }}
-        >
-          View in KG Search
-        </Button>
+      <h1>{dataset.fullName || dataset.isVersionOf.fullName}</h1>
+      {/* These links sat inside the heading, so anything reading the document outline heard the
+          dataset's title with the link labels run on to the end of it. Both leave the site, and
+          eds-link's `external` gives them rel="noopener noreferrer" as well as a new tab; the
+          arrow says so before the link is followed. */}
+      <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
+        <EdsLink
+          url={getKGSearchUrl(dataset["@id"] || dataset.id)}
+          label="View in KG Search"
+          intent="secondary"
+          icon="arrow-up-right"
+          external
+        />
         {(dataset.learningResource || []).map((resource, i, all) => (
-          <Button
+          <EdsLink
             key={resource.IRI}
-            href={resource.IRI}
-            target="_blank"
-            variant="outlined"
-            sx={{ marginLeft: 2 }}
-          >
-            {all.length > 1 ? `Data reuse example ${i + 1}` : "Data reuse example"}
-          </Button>
+            url={resource.IRI}
+            label={all.length > 1 ? `Data reuse example ${i + 1}` : "Data reuse example"}
+            intent="secondary"
+            icon="arrow-up-right"
+            external
+          />
         ))}
-      </h1>
+      </Stack>
       <Typography variant="h6" gutterBottom>
         {formatAuthors(dataset)}
       </Typography>
