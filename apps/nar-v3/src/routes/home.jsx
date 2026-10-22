@@ -20,18 +20,12 @@ limitations under the License.
 
 
 import React from "react";
-import { Await, useLoaderData, Link as RouterLink } from "react-router";
+import { Await, useLoaderData } from "react-router";
 
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardMedia from "@mui/material/CardMedia";
-import CardActionArea from "@mui/material/CardActionArea";
 import Grid from "@mui/material/Grid";
-import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
-import { EdsTag } from "@ebrains/react";
 
+import ModalityCard from "../components/ModalityCard";
 import ProgressIndicator from "../components/ProgressIndicator";
 
 // function getModalityCount(modality) {
@@ -45,38 +39,6 @@ import ProgressIndicator from "../components/ProgressIndicator";
 // function getDatasetCount(auth, setCount) {
 //   return 0;
 // }
-
-function ModalityCard(props) {
-  const { label, image, path, count } = props;
-
-  const content = (
-    <>
-      <CardMedia component="img" height="200" image={image} title={label} />
-      <CardContent>
-        <Typography gutterBottom variant="h5" component="h2">
-          {label} <EdsTag label={String(count)} size="small" title={`${label} count`} />
-        </Typography>
-      </CardContent>
-    </>
-  );
-
-  return (
-    <Grid key={label} size={{ xs: 12, sm: 6, md: 4 }}>
-      <Card sx={{ height: "100%" }}>
-        {path ? (
-          <CardActionArea component={RouterLink} to={path}>
-            {content}
-          </CardActionArea>
-        ) : (
-          // A modality with no view yet has nowhere to link to. Leaving it clickable
-          // landed the visitor on the error page, which says nothing about the
-          // modality being planned rather than broken.
-          <Box sx={{ opacity: 0.55 }}>{content}</Box>
-        )}
-      </Card>
-    </Grid>
-  );
-}
 
 export default function Home() {
   const data = useLoaderData();
