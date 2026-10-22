@@ -1,26 +1,6 @@
-/*
-The KeyValueTable component represents the content of a dictionary
-as a table.
-
-
-Copyright 2024 Andrew P. Davison, CNRS
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
-
 import { isValidElement } from "react";
-import { Table, TableBody, TableRow, TableCell } from "@mui/material";
+
+import "./KeyValueTable.css";
 
 function KeyValueTable(props) {
   let formatKey = (key) => {
@@ -47,19 +27,19 @@ function KeyValueTable(props) {
         }
 
         rows.push(
-          <TableRow key={key} sx={{ "&:last-child td": { border: 0 } }}>
-            <TableCell>{formatKey(key)}</TableCell>
-            <TableCell sx={{ whiteSpace: "normal", wordBreak: "break-word" }}>{valueStr}</TableCell>
-          </TableRow>
+          <tr key={key}>
+            <td>{formatKey(key)}</td>
+            <td className="key-value-table__value">{valueStr}</td>
+          </tr>
         );
       }
     }
   }
 
   return (
-    <Table size="small" aria-label="key-value table">
-      <TableBody>{rows}</TableBody>
-    </Table>
+    <table className="key-value-table f-ui-03" aria-label="key-value table">
+      <tbody>{rows}</tbody>
+    </table>
   );
 }
 
