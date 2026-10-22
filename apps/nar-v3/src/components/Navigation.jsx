@@ -24,11 +24,13 @@ limitations under the License.
 
 import { Toolbar } from "@mui/material";
 import { EdsBreadcrumb } from "@ebrains/react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation } from "react-router";
+
+import { useEdsLinkClick } from "../edsLinks";
 
 function Navigation(props) {
   const location = useLocation();
-  const navigate = useNavigate();
+  const handleClick = useEdsLinkClick();
   const pathnames = location.pathname.split("/").slice(1);
 
   // The last crumb is where we already are, so it gets no url and eds-link renders it as
@@ -40,33 +42,6 @@ function Navigation(props) {
       label: props.location[i],
       ...(isLast ? {} : { url: "/" + pathnames.slice(0, i + 1).join("/") }),
     });
-  }
-
-  // eds-breadcrumb renders real anchors and emits no click event of its own, so following one
-  // would reload the whole app and refetch everything from the KG. Clicks inside a shadow root
-  // are composed and so arrive here, which is enough to take the destination off the event and
-  // hand it to the router instead.
-  function handleClick(event) {
-    // A click asking for a new tab or window is the browser's to handle, and the anchor has a
-    // real href for it to use. Only a plain left click should be turned into a navigation.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    // React hands us a synthetic event, which has no composedPath of its own; the native one
-    // underneath does, and it is what reaches across the shadow boundary.
-    const anchor = event.nativeEvent
-      .composedPath()
-      .find((element) => element.tagName === "A" && element.getAttribute("href"));
-    if (!anchor) {
-      return;
-    }
-    const url = new URL(anchor.href, window.location.origin);
-    // Leave anything pointing off-site to the browser.
-    if (url.origin !== window.location.origin) {
-      return;
-    }
-    event.preventDefault();
-    navigate(url.pathname);
   }
 
   return (
