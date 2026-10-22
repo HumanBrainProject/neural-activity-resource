@@ -1,0 +1,82 @@
+/*
+Base styles for the markup the application renders itself.
+
+output.css carries the EBRAINS tokens, the design system's own utility classes, and a Tailwind
+preflight. The preflight is a reset, and an opinionated one: it flattens h1-h6 to the surrounding
+font size and weight, strips the margins from headings and description lists, and points the
+document at Tailwind's own sans-serif stack rather than the EBRAINS one. Everything it takes away
+and the application still needs is given back here, from the design tokens.
+
+This file does not reach inside the eds-* components: they carry their own styles in shadow roots,
+where only inherited properties and custom properties follow.
+*/
+
+body {
+  font-family: var(--plex-sans);
+  color: var(--brand-black);
+  background-color: var(--grey-100);
+}
+
+/*
+The headings are bare h1-h3 throughout the cards, never a component, so the type scale is applied
+by element rather than by class. These are the design system's own heading tokens, which are a
+light weight where the browser's defaults were bold. The margins restore the proportions the
+browser gave them, so that only the typeface and weight change here.
+*/
+h1 {
+  font-family: var(--f-heading-04-fontFamily);
+  font-weight: var(--f-heading-04-fontWeight);
+  font-size: var(--f-heading-04-fontSize);
+  line-height: var(--f-heading-04-lineHeight);
+  letter-spacing: var(--f-heading-04-letterSpacing);
+  margin-block: 0.67em;
+}
+
+h2 {
+  font-family: var(--f-heading-06-fontFamily);
+  font-weight: var(--f-heading-06-fontWeight);
+  font-size: var(--f-heading-06-fontSize);
+  line-height: var(--f-heading-06-lineHeight);
+  letter-spacing: var(--f-heading-06-letterSpacing);
+  margin-block: 0.83em;
+}
+
+h3 {
+  font-family: var(--f-ui-01-fontFamily);
+  font-weight: var(--f-ui-01-fontWeight);
+  font-size: var(--f-ui-01-fontSize);
+  line-height: var(--f-ui-01-lineHeight);
+  letter-spacing: var(--f-ui-01-letterSpacing);
+  margin-block: 1em;
+}
+
+/*
+The preflight also empties the margins of paragraphs, takes the markers, margins and indentation
+off lists, and removes the colour and underline from links. Dataset descriptions are rendered
+from Markdown, which produces all three, so each is put back at the browser's own value: this
+file is meant to leave the page looking as it did, not to restyle it.
+*/
+p {
+  margin-block: 1em;
+}
+
+ul,
+ol {
+  list-style: revert;
+  margin-block: 1em;
+  padding-inline-start: 40px;
+}
+
+a {
+  color: revert;
+  text-decoration: revert;
+}
+
+/* The one description list, in PatchClampRecordingCard, keeps the indentation it had. */
+dl {
+  margin-block: 1em;
+}
+
+dd {
+  margin-left: 40px;
+}

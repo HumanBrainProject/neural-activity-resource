@@ -24,10 +24,12 @@ import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { EdsHeader, EdsFooter, EdsSwitch } from "@ebrains/react";
 
-// EBRAINS fonts and design tokens. vars.css is @font-face rules plus :root custom properties
-// only; output.css adds a Tailwind preflight that would reset the bare <h1>-<h3> headings the
-// cards use. The deep path is required: the package's "main" points at a file it doesn't ship.
-import "@ebrains/assets/styles/vars.css";
+// EBRAINS fonts, design tokens and utility classes, then the styles for the markup the app
+// renders itself. output.css carries a Tailwind preflight, so base.css has to follow it: the
+// preflight flattens the bare headings the cards use, and base.css gives them a scale again.
+// The deep paths are required: the package's "main" points at a file it doesn't ship.
+import "@ebrains/assets/styles/output.css";
+import "./base.css";
 
 import { Box, CssBaseline, Link, Tooltip, Typography, Container } from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
