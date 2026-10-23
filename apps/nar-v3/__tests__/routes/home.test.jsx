@@ -12,7 +12,7 @@ describe("test with real KG queries", () => {
     };
     render(<App auth={auth} />);
 
-    expect(screen.getByText("EBRAINS: Neural Activity Resource (alpha)")).toBeDefined();
+    expect(screen.getByText("Neural Activity Resource")).toBeDefined();
 
     const label = await screen.findByText("Patch clamp recording", {}, { timeout: 10000 });
     expect(label).toBeDefined();

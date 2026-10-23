@@ -22,22 +22,16 @@ limitations under the License.
 import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
+import { EdsHeader, EdsFooter } from "@ebrains/react";
 
-import {
-  Avatar,
-  Box,
-  CssBaseline,
-  AppBar,
-  Link,
-  Switch,
-  Toolbar,
-  Tooltip,
-  Typography,
-  Container,
-} from "@mui/material";
+// EBRAINS fonts and design tokens. vars.css is @font-face rules plus :root custom properties
+// only; output.css adds a Tailwind preflight that would reset the bare <h1>-<h3> headings the
+// cards use. The deep path is required: the package's "main" points at a file it doesn't ship.
+import "@ebrains/assets/styles/vars.css";
+
+import { Box, CssBaseline, Link, Switch, Tooltip, Typography, Container } from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { green } from "@mui/material/colors";
 
 import Home from "./routes/home";
 import ErrorPage from "./error-page";
@@ -53,8 +47,16 @@ import { getLoader as datasetLoader } from "./routes/loaders/dataset";
 import { getLoader as patchClampIndexLoader } from "./routes/loaders/patchClampRecordings";
 import { getLoader as patchClampLoader } from "./routes/loaders/patchClampRecording";
 
+// Colours and font stacks come from the EBRAINS design tokens in @ebrains/assets, named in a
+// comment beside each one. They are written out as literals rather than as var(--token) because
+// MUI derives `light`, `dark` and `contrastText` from each `main` colour, and it cannot compute
+// those from a CSS custom property.
 const theme = createTheme({
   typography: {
+    // --plex-sans. EDS sets body and interface text in IBM Plex Sans, display headings in Inter.
+    fontFamily: '"IBM Plex Sans", Inter, Helvetica, Arial, sans-serif',
+    // The EDS heading scale starts at 42px and climbs to 83px, which suits a landing page rather
+    // than the dense provenance cards, so keep the sizes and take only the font family.
     h2: {
       fontSize: "1.6rem",
     },
@@ -67,10 +69,26 @@ const theme = createTheme({
   },
   palette: {
     primary: {
-      main: green[700],
+      main: "#07140D", // --brand-black, which EDS uses for primary surfaces and text
+    },
+    secondary: {
+      main: "#00FF9D", // --brand-green, reserved for accents and calls to action
     },
     background: {
-      default: "#f7f7f7",
+      default: "#f8f8f8", // --grey-100
+    },
+    text: {
+      primary: "#07140D", // --brand-black
+      secondary: "#6e6e6e", // --grey-600
+    },
+    success: {
+      main: "#007734", // --green-800
+    },
+    warning: {
+      main: "#636313", // --yellow-900
+    },
+    error: {
+      main: "#d01111", // --red-700
     },
   },
 });
@@ -127,47 +145,118 @@ export default function App(props) {
     <React.StrictMode>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AppBar
-          position="relative"
-          sx={{ backgroundImage: "linear-gradient(to right, #00395d, #5cc766)" }}
-        >
-          <Toolbar>
-            <Avatar sx={{ mr: 2 }} alt="EBRAINS" src="/favicon.png" />
-            <Typography variant="h6" color="inherit" noWrap>
-              <Link underline="hover" color="inherit" to="/">
-                EBRAINS: Neural Activity Resource (alpha)
+        {/* variant="strong" is the black bar: it sets the header's bg-strongest class, which
+            resolves to --brand-black from vars.css, and puts its own text in white. No `links`,
+            so eds-header renders no primary navigation; getting around the app is the job of the
+            breadcrumbs in Navigation.jsx. */}
+        <EdsHeader url="https://ebrains.eu" variant="strong">
+          {/* eds-header projects this into the region at its right-hand end. Slotted content
+              stays in the light DOM, so it inherits the page's near-black body colour rather
+              than the white the header uses inside its shadow root: on the black bar that would
+              be invisible, hence the explicit colour here. */}
+          <Box
+            slot="actions"
+            sx={{ display: "flex", alignItems: "center", color: "common.white", pr: 2 }}
+          >
+            {auth.isCurator && (
+              <Box sx={{ display: "flex", alignItems: "center", mr: 1 }}>
+                {/* The label for the side you are not on is dimmed, so which view is
+                    active can be read at a glance rather than from the switch alone. */}
+                <Typography variant="body2" sx={{ opacity: curatorView ? 0.5 : 1 }}>
+                  User view
+                </Typography>
+                <Switch
+                  checked={curatorView}
+                  onChange={handleCuratorViewChange}
+                  color="default"
+                  slotProps={{ input: { "aria-label": "Curator view" } }}
+                  // The default track is black at low opacity, which disappears into the black
+                  // header and leaves the thumb looking like a stray dot rather than a switch.
+                  sx={{ "& .MuiSwitch-track": { backgroundColor: "common.white", opacity: 0.3 } }}
+                />
+                <Typography variant="body2" sx={{ opacity: curatorView ? 1 : 0.5 }}>
+                  Curator view
+                </Typography>
+              </Box>
+            )}
+            <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
+              <ManageAccountsIcon sx={{ opacity: auth.isCurator ? 1 : 0.4 }} />
+            </Tooltip>
+          </Box>
+        </EdsHeader>
+        {/* eds-header carries the EBRAINS identity but has no slot for an application name, so
+            the app's own title gets a strip of its own beneath it. */}
+        <Box sx={{ borderBottom: 1, borderColor: "divider", py: 1 }}>
+          <Container maxWidth="xl">
+            <Typography variant="h6" component="p" noWrap>
+              {/* This strip sits outside RouterProvider, so there is no router context for a
+                  RouterLink to read. A real href keeps the link openable in a new tab, while a
+                  plain click goes through the router rather than reloading the app. */}
+              <Link
+                href="/"
+                underline="hover"
+                color="inherit"
+                onClick={(event) => {
+                  event.preventDefault();
+                  router.navigate("/");
+                }}
+              >
+                Neural Activity Resource
               </Link>
             </Typography>
-            <Box sx={{ ml: "auto", display: "flex", alignItems: "center" }}>
-              {auth.isCurator && (
-                <Box sx={{ display: "flex", alignItems: "center", mr: 1 }}>
-                  {/* The label for the side you are not on is dimmed, so which view is
-                      active can be read at a glance rather than from the switch alone. */}
-                  <Typography variant="body2" sx={{ opacity: curatorView ? 0.5 : 1 }}>
-                    User view
-                  </Typography>
-                  <Switch
-                    checked={curatorView}
-                    onChange={handleCuratorViewChange}
-                    color="default"
-                    slotProps={{ input: { "aria-label": "Curator view" } }}
-                  />
-                  <Typography variant="body2" sx={{ opacity: curatorView ? 1 : 0.5 }}>
-                    Curator view
-                  </Typography>
-                </Box>
-              )}
-              <Tooltip title={auth.isCurator ? "Curator" : "Not a curator"}>
-                <ManageAccountsIcon sx={{ opacity: auth.isCurator ? 1 : 0.4 }} />
-              </Tooltip>
-            </Box>
-          </Toolbar>
-        </AppBar>
+          </Container>
+        </Box>
         <main>
           <Container maxWidth="xl">
             <RouterProvider router={router} />
           </Container>
         </main>
+        <EdsFooter
+          columns={[
+            {
+              heading: "EBRAINS",
+              links: [
+                { label: "EBRAINS", href: "https://ebrains.eu", external: true },
+                {
+                  label: "Knowledge Graph",
+                  href: "https://search.kg.ebrains.eu",
+                  external: true,
+                },
+              ],
+            },
+            {
+              heading: "This service",
+              links: [
+                {
+                  label: "Source code",
+                  href: "https://gitlab.ebrains.eu/data-services/neural-activity-resource",
+                  external: true,
+                },
+                { label: "Support", href: "https://ebrains.eu/support", external: true },
+              ],
+            },
+            {
+              heading: "Legal",
+              links: [
+                {
+                  label: "KG terms of use",
+                  href: "https://docs.kg.ebrains.eu/search-terms-of-use.html",
+                  external: true,
+                },
+                {
+                  label: "Terms & policies",
+                  href: "https://ebrains.eu/terms-policies",
+                  external: true,
+                },
+                {
+                  label: "Data privacy",
+                  href: "https://ebrains.eu/data-privacy",
+                  external: true,
+                },
+              ],
+            },
+          ]}
+        />
       </ThemeProvider>
     </React.StrictMode>
   )
