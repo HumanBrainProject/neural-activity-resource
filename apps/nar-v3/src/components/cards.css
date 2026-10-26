@@ -56,3 +56,9 @@ bare anchors back to the browser, which would draw this one in the browser's blu
 .plain-link:hover {
   text-decoration: underline;
 }
+
+/* An image in a description is held to the width of the column it sits in. */
+.dataset-description img {
+  max-width: 100%;
+  height: auto;
+}

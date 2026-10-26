@@ -18,6 +18,7 @@ limitations under the License.
 
 import { useState } from "react";
 import Markdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
 import { EdsLink } from "@ebrains/react";
 
 import { getKGSearchUrl } from "../utility";
@@ -198,7 +199,14 @@ function DatasetCard(props) {
           {dataset.releaseDate}
         </div>
       </div>
-      <Markdown>{dataset.description || dataset.isVersionOf.description}</Markdown>
+      {/* Descriptions are Markdown and sometimes contain HTML, an <img> of a logo for
+          instance, which react-markdown escapes unless told otherwise. They are curated:
+          anyone who is not a curator sees released datasets only. */}
+      <div className="dataset-description">
+        <Markdown rehypePlugins={[rehypeRaw]}>
+          {dataset.description || dataset.isVersionOf.description}
+        </Markdown>
+      </div>
 
       {subjects ? (
         <div className="flex flex-col items-center gap-y-16 dataset-hierarchy">
