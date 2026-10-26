@@ -16,15 +16,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
 
 import { formatUnits } from "../utility";
 import { NavigateNext, NavigatePrevious } from "./Navigation";
 import KeyValueTable from "./KeyValueTable";
 import ControlledTerm from "./ControlledTerm";
-import styles from "../styles";
+import "./cards.css";
 
 function AgeDisplay(props) {
   const age = props.age;
@@ -85,30 +82,30 @@ function SubjectCard(props) {
   }
 
   return (
-    <Stack direction="row" spacing={1}>
-      <Stack sx={{ width: "60px" }} justifyContent="center">
+    <div className="flex gap-x-8">
+      <div className="flex flex-col justify-center card-nav">
         {props.index > 0 ? (
           <NavigatePrevious onClick={() => props.setIndex(props.index - 1)} />
         ) : (
           ""
         )}
-      </Stack>
-      <Box sx={styles.entity} component={Paper} variant="outlined">
+      </div>
+      <div className="entity-card bg-inverse border border-softer rounded-lg p-16">
         <h2>Subject {subject.lookupLabel}</h2>
         <p>
           ({props.index + 1} of {props.subjects.length})
         </p>
         {/* todo: add subject group information */}
         <KeyValueTable boldKeys data={data} />
-      </Box>
-      <Stack sx={{ width: "60px" }} justifyContent="center">
+      </div>
+      <div className="flex flex-col justify-center card-nav">
         {props.index < props.subjects.length - 1 ? (
           <NavigateNext onClick={() => props.setIndex(props.index + 1)} />
         ) : (
           ""
         )}
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }
 

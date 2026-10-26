@@ -1,0 +1,63 @@
+/*
+A tooltip that can be reached with the pointer and the keyboard.
+
+The design system's eds-tooltip is not usable for either of the two places this app needs one.
+Its bubble is pointer-events: none, so a link inside it could never be followed, and it renders
+its content as a text node, so no markup reaches it at all. It also has no horizontal placement:
+the bubble starts at the left edge of its trigger and runs right, which puts it off the side of
+the window for anything near the right edge, as the curator indicator in the header is.
+
+The appearance is eds-tooltip's own, through its classes in the markup: rounded-xs, bg-strongest,
+text-inverse and f-ui-03-light.
+*/
+
+.tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip__trigger {
+  cursor: help;
+}
+
+.tooltip__bubble {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  margin-top: 8px;
+  padding: 8px 12px;
+  width: max-content;
+  max-width: min(360px, 80vw);
+  white-space: normal;
+  overflow-wrap: break-word;
+  /* The opposite of eds-tooltip: a definition can carry links, so the bubble has to be
+     reachable, and the component holds it open long enough for the pointer to arrive. */
+  pointer-events: auto;
+}
+
+/* Markdown renders paragraphs, which should not push the bubble open at its ends. */
+.tooltip__bubble p {
+  margin-block: 0.5em;
+}
+
+.tooltip__bubble p:first-child {
+  margin-top: 0;
+}
+
+.tooltip__bubble p:last-child {
+  margin-bottom: 0;
+}
+
+/* Against brand-black. The links were a hard-coded light blue before. */
+.tooltip__bubble a {
+  color: var(--brand-green);
+}
+
+/*
+A controlled term, which carries a definition. The colour marks it as having one; the cursor and
+the focus outline say it can be asked for.
+*/
+.controlled-term {
+  color: var(--green-800, darkgreen);
+}

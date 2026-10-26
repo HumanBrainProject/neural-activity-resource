@@ -1,0 +1,58 @@
+/*
+The provenance cards: a dataset's subjects, slices, patched cells, recordings and data files.
+
+Their chrome is the design system's own classes, applied in the markup — bg-inverse, border,
+border-softer, rounded-sm, p-16. Only what it has no class for is written here: the widths these
+cards have always had, the gutters the navigation arrows sit in, and two spacings that fall
+between the steps of its scale.
+*/
+
+/* The widths these cards have always had, carried over from styles.js unchanged. They do not
+   fit a phone, and the page scrolls sideways there, as it did before. Narrowing them is not a
+   matter of a max-width: the arrows either side need 55px each, so the card would be left with
+   a third of the screen. The navigation has to be laid out differently to fix it. */
+.entity-card {
+  width: 600px;
+}
+
+.activity-card {
+  width: 800px;
+}
+
+/* The gutter either side of a card, holding the previous and next arrows. */
+.card-nav {
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.dataset-hierarchy {
+  margin-top: 24px;
+  margin-bottom: 40px;
+}
+
+.data-file-visualizer {
+  padding-top: 64px;
+}
+
+/*
+20px at weight 500, which is what MUI's h6 gave the authors line, with the space it put below it.
+*/
+.dataset-authors {
+  margin: 0 0 0.35em;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+/*
+A link that takes the colour of the text around it, underlining only on hover. base.css hands
+bare anchors back to the browser, which would draw this one in the browser's blue.
+*/
+.plain-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plain-link:hover {
+  text-decoration: underline;
+}

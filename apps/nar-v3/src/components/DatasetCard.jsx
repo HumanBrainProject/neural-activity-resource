@@ -17,10 +17,8 @@ limitations under the License.
 */
 
 import { useState } from "react";
-import Button from "@mui/material/Button";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import Markdown from "react-markdown";
+import { EdsLink } from "@ebrains/react";
 
 import { getKGSearchUrl } from "../utility";
 import SubjectCard from "./SubjectCard";
@@ -30,6 +28,7 @@ import CellPatchingCard from "./CellPatchingCard";
 import PatchedCellCard from "./PatchedCellCard";
 import RecordingCard from "./RecordingCard";
 import DataFileCard from "./DataFileCard";
+import "./cards.css";
 
 function DatasetCard(props) {
   const dataset = props.dataset;
@@ -156,32 +155,32 @@ function DatasetCard(props) {
 
   return (
     <div>
-      <h1>
-        {dataset.fullName || dataset.isVersionOf.fullName}
-        <Button
-          href={getKGSearchUrl(dataset["@id"] || dataset.id)}
-          target="_blank"
-          variant="outlined"
-          sx={{ marginLeft: 2 }}
-        >
-          View in KG Search
-        </Button>
+      <h1>{dataset.fullName || dataset.isVersionOf.fullName}</h1>
+      {/* These links sat inside the heading, so anything reading the document outline heard the
+          dataset's title with the link labels run on to the end of it. Both leave the site, and
+          eds-link's `external` gives them rel="noopener noreferrer" as well as a new tab; the
+          arrow says so before the link is followed. */}
+      <div className="flex flex-wrap items-center gap-x-16 gap-y-8 mb-16">
+        <EdsLink
+          url={getKGSearchUrl(dataset["@id"] || dataset.id)}
+          label="View in KG Search"
+          intent="secondary"
+          icon="arrow-up-right"
+          external
+        />
         {(dataset.learningResource || []).map((resource, i, all) => (
-          <Button
+          <EdsLink
             key={resource.IRI}
-            href={resource.IRI}
-            target="_blank"
-            variant="outlined"
-            sx={{ marginLeft: 2 }}
-          >
-            {all.length > 1 ? `Data reuse example ${i + 1}` : "Data reuse example"}
-          </Button>
+            url={resource.IRI}
+            label={all.length > 1 ? `Data reuse example ${i + 1}` : "Data reuse example"}
+            intent="secondary"
+            icon="arrow-up-right"
+            external
+          />
         ))}
-      </h1>
-      <Typography variant="h6" gutterBottom>
-        {formatAuthors(dataset)}
-      </Typography>
-      <Stack direction="row" spacing={2} alignItems="center">
+      </div>
+      <p className="dataset-authors">{formatAuthors(dataset)}</p>
+      <div className="flex items-center gap-x-16">
         <div>
           <b>Licence: </b>
           {dataset.license}
@@ -198,16 +197,11 @@ function DatasetCard(props) {
           <b>Released: </b>
           {dataset.releaseDate}
         </div>
-      </Stack>
+      </div>
       <Markdown>{dataset.description || dataset.isVersionOf.description}</Markdown>
 
       {subjects ? (
-        <Stack
-          direction="column"
-          alignItems="center"
-          spacing={2}
-          sx={{ marginBottom: 5, marginTop: 3 }}
-        >
+        <div className="flex flex-col items-center gap-y-16 dataset-hierarchy">
           <SubjectCard subjects={subjects} index={subjectIndex} setIndex={setSubjectIndex} />
 
           <SlicePreparationCard activity={getSlicePreparation(subjectIndex)} />
@@ -226,7 +220,7 @@ function DatasetCard(props) {
           />
 
           <DataFileCard fileObjects={getDataFiles(subjectIndex, sliceIndex, stimulationIndex)} index={fileIndex} setIndex={setFileIndex} />
-        </Stack>
+        </div>
       ) : (
         ""
       )}

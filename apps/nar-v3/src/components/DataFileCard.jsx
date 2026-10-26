@@ -16,9 +16,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
 import Visualizer from "neural-activity-visualizer-react";
 import "neural-activity-visualizer-react/style.css";
 
@@ -26,7 +23,7 @@ import { formatQuant, formatUnits } from "../utility";
 import { NavigateNext, NavigatePrevious } from "./Navigation";
 import Connection from "./Connection";
 import KeyValueTable from "./KeyValueTable";
-import styles from "../styles";
+import "./cards.css";
 
 const NEO_FORMAT_NAMES = new Set([
   "application/vnd.alphaomega-eng",
@@ -140,28 +137,28 @@ function DataFileCard(props) {
     return (
       <>
         <Connection />
-        <Stack direction="row" spacing={1}>
-          <Stack sx={{ width: "60px" }} justifyContent="center">
+        <div className="flex gap-x-8">
+          <div className="flex flex-col justify-center card-nav">
             {props.index > 0 ? (
               <NavigatePrevious onClick={() => props.setIndex(props.index - 1)} />
             ) : (
               ""
             )}
-          </Stack>
-          <Box sx={styles.entity} component={Paper} variant="outlined">
+          </div>
+          <div className="entity-card bg-inverse border border-softer rounded-lg p-16">
             <h2>File {fileObj.name}</h2>
 
             <KeyValueTable boldKeys data={data} />
-            {isNeoReadable(fileObj) && <Box sx={{ pt: 8 }}><Visualizer source={fileObj.IRI} /></Box>}
-          </Box>
-          <Stack sx={{ width: "60px" }} justifyContent="center">
+            {isNeoReadable(fileObj) && <div className="data-file-visualizer"><Visualizer source={fileObj.IRI} /></div>}
+          </div>
+          <div className="flex flex-col justify-center card-nav">
             {props.index < props.fileObjects.length - 1 ? (
               <NavigateNext onClick={() => props.setIndex(props.index + 1)} />
             ) : (
               ""
             )}
-          </Stack>
-        </Stack>
+          </div>
+        </div>
       </>
     );
   } else {
