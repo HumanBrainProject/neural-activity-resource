@@ -19,6 +19,7 @@ limitations under the License.
 */
 
 import { kgUrl, kgDefaultStage } from "./globals";
+import { ensureValidToken } from "./auth";
 import { mergeItems } from "./utility";
 //import examplePatchClampData from "./example_data/example_patch_clamp_dataset.json";
 
@@ -81,6 +82,9 @@ function withSearchFilters(searchParams, searchFilters) {
 }
 
 async function queryKG(kgQuery, searchParams, auth) {
+  // Every query to the Knowledge Graph passes through here, so this is where the access token
+  // is renewed when it is close to expiring.
+  await ensureValidToken(auth);
   const searchParamStr = new URLSearchParams(searchParams).toString();
   let url = `${kgUrl}/queries?${searchParamStr}`;
   const config = buildRequestConfig(auth, "POST", JSON.stringify(kgQuery));
