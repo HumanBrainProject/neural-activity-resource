@@ -1,0 +1,62 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "EBRAINS Neural Activity Resource",
+  "description": "Web app for exploring in-depth metadata about neural activity datasets (patch clamp recordings, tissue samples, and other recording modalities) in the [EBRAINS Knowledge Graph](https://kg.ebrains.eu), with search, filtering, comparison and visualisation of the recordings and the samples they come from.",
+  "author": [
+    {
+      "givenName": "Andrew P.",
+      "familyName": "Davison",
+      "type": "Person",
+      "id": "http://orcid.org/0000-0002-4793-7541"
+    },
+    {
+      "givenName": "Alix",
+      "familyName": "Bonard",
+      "type": "Person"
+    },
+    {
+      "givenName": "Onur",
+      "familyName": "Ates",
+      "type": "Person"
+    }
+  ],
+  "copyrightHolder": [
+    {
+      "type": "Organization",
+      "name": "CNRS",
+      "id": "https://ror.org/02feahw73"
+    }
+  ],
+  "license": [
+    "https://spdx.org/licenses/Apache-2.0"
+  ],
+  "version": "0.5.0",
+  "dateModified": "2026-11-19",
+  "codeRepository": "https://gitlab.ebrains.eu/data-services/neural-activity-resource",
+  "downloadUrl": "https://gitlab.ebrains.eu/data-services/neural-activity-resource/-/archive/0.5.0/neural-activity-resource-0.5.0.tar.gz",
+  "softwareHelp": [
+    "https://ebrains.eu/support"
+  ],
+  "releaseNotes": "Tissue sample explorer (search, filters, clustered scatter plot, comparison); improved patch clamp recordings list; learning resources linked to datasets; curator view switch; EBRAINS design system look and feel",
+  "programmingLanguage": [
+    "JavaScript"
+  ],
+  "softwareRequirements": [
+    "React ^19.0.0",
+    "@mui/material ^7.0.0",
+    "@ebrains/react ^3.2.0",
+    "d3 ^7.9.0",
+    "plotly.js ^2.35.3",
+    "neural-activity-visualizer-react ^2.1.0",
+    "keycloak-js ^26.0.0"
+  ],
+  "developmentStatus": "active",
+  "continuousIntegration": "https://gitlab.ebrains.eu/data-services/neural-activity-resource/-/pipelines",
+  "issueTracker": "https://gitlab.ebrains.eu/data-services/neural-activity-resource/-/issues",
+  "keywords": [
+    "metadata",
+    "electrophysiology",
+    "Knowledge Graph"
+  ]
+}
