@@ -17,58 +17,32 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { Link as RouterLink } from "react-router";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
+import { EdsTable } from "@ebrains/react";
 
-import { uuidFromUri } from "../utility";
-
-function formatAuthors(authors) {
-  //console.log(authors);
-  if (authors && authors.length > 0) {
-    if (authors.length == 1) {
-      return authors[0].familyName;
-    } else if (authors.length == 2) {
-      return authors[0].familyName + " & " + authors[1].familyName;
-    } else {
-      return authors[0].familyName + " et al.";
-    }
-  } else {
-    return "";
-  }
-}
+import { useEdsLinkClick } from "../edsLinks";
+import { useMediaQuery } from "../useMediaQuery";
+import { buildRows } from "../datasetRows";
 
 function DatasetList(props) {
+  const handleClick = useEdsLinkClick();
+  // eds-table lays its columns out at equal widths and never scrolls sideways, so five columns
+  // of these lengths are unreadable on a narrow screen. Its card view puts one dataset in each
+  // card, which is legible at any width, so that is what narrow screens get. 900px is where the
+  // design system's lg begins, and is also where this switched when MUI's breakpoints drove it.
+  const narrow = useMediaQuery("(max-width: 899px)");
+
   return (
-    <Table>
-      <TableHead>
-        <TableRow>
-          <TableCell component="th">Name</TableCell>
-          <TableCell component="th">Authors</TableCell>
-          <TableCell component="th">Techniques</TableCell>
-          <TableCell component="th">Subjects</TableCell>
-          <TableCell component="th">Activities</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {[...props.datasets].sort((a, b) => b.activities.length - a.activities.length).map((dataset) => (
-          <TableRow key={dataset.id}>
-            <TableCell>
-              <RouterLink to={uuidFromUri(dataset.id)}>
-                {dataset.fullName || dataset.isVersionOf.fullName}
-              </RouterLink>
-            </TableCell>
-            <TableCell>{formatAuthors(dataset.author.length > 0 ? dataset.author : dataset.isVersionOf.author)}</TableCell>
-            <TableCell>{dataset.technique.join(", ")}</TableCell>
-            <TableCell>{dataset.studiedSpecimen.length}</TableCell>
-            <TableCell>{dataset.activities.length}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div onClick={handleClick}>
+      {/* Sorting stays off. The Name cell holds markup and the table compares cells as strings,
+          so ordering by that column would order by the href the markup starts with. */}
+      <EdsTable
+        data={buildRows(props.datasets)}
+        config={{ Name: { format: "html" } }}
+        view={narrow ? "card" : "table"}
+        searchEnabled
+        rowsPerPage={20}
+      />
+    </div>
   );
 }
 

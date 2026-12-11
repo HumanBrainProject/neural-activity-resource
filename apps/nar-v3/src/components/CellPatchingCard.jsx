@@ -17,14 +17,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
 
 import Connection from "./Connection";
 import KeyValueTable from "./KeyValueTable";
 import ControlledTerm from "./ControlledTerm";
-import styles from "../styles";
 import { formatQuant, formatSolution } from "../utility";
+import "./cards.css";
 
 
 function formatQuantList(value) {
@@ -57,11 +55,11 @@ function CellPatchingCard(props) {
     return (
       <>
         <Connection />
-        <Box sx={styles.activity} component={Paper} variant="outlined">
+        <div className="activity-card bg-inverse border border-softer rounded-xs p-16">
           <h2>Cell patching</h2>
           <p>{activity.label}</p>
           <KeyValueTable boldKeys data={data} />
-        </Box>
+        </div>
       </>
     );
   } else {

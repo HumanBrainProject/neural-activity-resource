@@ -16,13 +16,11 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
 
 import Connection from "./Connection";
 import KeyValueTable from "./KeyValueTable";
 import ControlledTerm from "./ControlledTerm";
-import styles from "../styles";
+import "./cards.css";
 
 function PatchedCellCard(props) {
   if (props.cell) {
@@ -42,10 +40,10 @@ function PatchedCellCard(props) {
       return (
         <>
           <Connection />
-          <Box sx={styles.entity} component={Paper} variant="outlined">
+          <div className="entity-card bg-inverse border border-softer rounded-lg p-16">
             <h2>Patched cell #{cell.internalIdentifier}</h2>
             <KeyValueTable boldKeys data={data} />
-          </Box>
+          </div>
         </>
       );
     }

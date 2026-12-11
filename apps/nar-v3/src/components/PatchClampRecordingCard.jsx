@@ -19,9 +19,9 @@ limitations under the License.
 */
 
 
-import Link from "@mui/material/Link";
 
 import { uuidFromUri } from "../utility.js";
+import "./cards.css";
 
 function getKGSearchUrl(uri) {
   const uuid = uuidFromUri(uri);
@@ -95,10 +95,15 @@ function PatchClampRecordingCard(props) {
 
       <h2>
         Part of dataset:{" "}
-        <Link href={getKGSearchUrl(tissueSample.belongsToDataset.id)} target="_blank">
+        <a
+          className="plain-link"
+          href={getKGSearchUrl(tissueSample.belongsToDataset.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {tissueSample.belongsToDataset.fullName ||
             tissueSample.belongsToDataset.isVersionOf.fullName}
-        </Link>
+        </a>
       </h2>
 
       <dl>

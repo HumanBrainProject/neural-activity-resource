@@ -22,48 +22,33 @@ limitations under the License.
 */
 
 
-import { Link, Typography, Toolbar, Breadcrumbs } from "@mui/material";
-import { Link as RouterLink, useLocation } from "react-router";
+import { EdsBreadcrumb } from "@ebrains/react";
 
-function getBreadcrumb(item) {
-  if (item.path) {
-    return (
-      <LinkRouter underline="hover" color="inherit" key={item.name} to={item.path}>
-        {item.name}
-      </LinkRouter>
-    );
-  } else {
-    return <Typography key={item.name}>{item.name}</Typography>;
-  }
-}
+import "../shell.css";
+import { useLocation } from "react-router";
 
-function LinkRouter(props) {
-  return <Link {...props} component={RouterLink} />;
-}
+import { useEdsLinkClick } from "../edsLinks";
 
 function Navigation(props) {
   const location = useLocation();
+  const handleClick = useEdsLinkClick();
   const pathnames = location.pathname.split("/").slice(1);
 
-  let paths = [];
+  // The last crumb is where we already are, so it gets no url and eds-link renders it as
+  // plain text rather than a link.
+  const items = [{ label: "Home", url: "/" }];
   for (let i = 0; i < pathnames.length; i++) {
-    const path = "/" + pathnames.slice(0, i + 1).join("/");
-    if (i < pathnames.length - 1) {
-      paths.push({ name: props.location[i], path: path });
-    } else {
-      paths.push({ name: props.location[i], path: null });
-    }
+    const isLast = i === pathnames.length - 1;
+    items.push({
+      label: props.location[i],
+      ...(isLast ? {} : { url: "/" + pathnames.slice(0, i + 1).join("/") }),
+    });
   }
 
   return (
-    <Toolbar>
-      <Breadcrumbs aria-label="breadcrumb">
-        <LinkRouter underline="hover" color="inherit" to="/">
-          Home
-        </LinkRouter>
-        {paths.map((item) => getBreadcrumb(item))}
-      </Breadcrumbs>
-    </Toolbar>
+    <div className="breadcrumb-bar" onClick={handleClick}>
+      <EdsBreadcrumb items={items} aria-label="breadcrumb" />
+    </div>
   );
 }
 

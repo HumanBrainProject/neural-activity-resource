@@ -86,6 +86,21 @@ function isEmptyValue(val) {
   return false;
 }
 
+const HTML_ESCAPES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+// For text that has to be handed to a component as markup rather than as a string, such as a
+// cell in eds-table configured with format "html", which the component writes into the DOM with
+// innerHTML.
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
+
 function getMatchKey(item) {
   if (!item || typeof item !== "object") return null;
   return item.id || item.lookupLabel || item.internalIdentifier || null;
@@ -155,4 +170,13 @@ function mergeItems(primary, fallback) {
   return result;
 }
 
-export { formatQuant, formatUnits, formatSolution, uuidFromUri, getKGSearchUrl, isEmptyValue, mergeItems };
+export {
+  formatQuant,
+  formatUnits,
+  formatSolution,
+  uuidFromUri,
+  getKGSearchUrl,
+  isEmptyValue,
+  escapeHtml,
+  mergeItems,
+};

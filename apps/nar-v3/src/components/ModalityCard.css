@@ -1,0 +1,68 @@
+/*
+The EBRAINS card look, rebuilt around a photograph.
+
+None of the design system's six card components takes an image, and the only slot any of them
+offers sits below the title, inside the padding. So the chrome is reproduced here instead, with
+every value taken from eds-card-generic's own stylesheet and the utility class it comes from
+named beside it. The pieces that EDS does expose as elements — eds-card-title and eds-tag — are
+used as they are, so the typography and the link behaviour stay the design system's.
+*/
+
+.modality-card {
+  /* eds-card-title's anchor stretches itself with `after:absolute after:inset-0` to cover the
+     whole card, which needs a positioned ancestor. EDS puts `relative` on its own article. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08); /* .border-softer, .border-2 */
+  border-radius: 8px; /* .rounded-sm */
+  /* EDS defaults a generic card to --brand-green, which carries a single highlighted card but
+     would be overwhelming eight times over, so these take the inverse intent's white. */
+  background-color: var(--white);
+  transition: box-shadow 300ms cubic-bezier(0, 0, 0.2, 1); /* .effect-shadow */
+  /* The card title is 28px at its smallest. These cards are a third of a row wide and some of
+     the labels run long, so the token is narrowed here; custom properties cross the shadow
+     boundary, so this reaches the text inside eds-card-title. */
+  --f-heading-05-fontSize: 1.5rem;
+}
+
+.modality-card:hover {
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.2); /* .hover\:shadow-hover */
+}
+
+.modality-card:focus-within {
+  outline: 3px solid var(--brand-green); /* .effect-focus-within */
+  outline-offset: 2px;
+}
+
+.modality-card__image {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.modality-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem; /* .mb-12 between the tag row and the title */
+  padding: 0.75rem; /* .p-12 */
+}
+
+/*
+A modality with no view yet has nowhere to link to. eds-card-title renders plain text rather
+than a link when it is given no url, so the card is inert by itself, and fading it says that
+the modality is planned rather than broken. The figure is a compromise: fading takes the count
+down with everything else, and much below this the small text in the tag stops being legible
+against the page behind it.
+*/
+.modality-card--inert {
+  opacity: 0.65;
+}
+
+.modality-card--inert:hover {
+  box-shadow: none;
+}

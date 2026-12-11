@@ -1,0 +1,36 @@
+/*
+The home page: a grid of cards, one per recording modality.
+*/
+
+/*
+The design system's .container is never capped -- --container-width is unset at every one of its
+breakpoints, so its pages run the full width of the window less the gutters. This page's widest
+element is a row of cards, which is harder to read stretched across a large monitor than held to
+a measure, so the cap MUI's Container gave it stays.
+*/
+.home-page {
+  max-width: 1200px;
+  padding-block: 64px;
+}
+
+/*
+One column, two, then three. The thresholds are the ones the page has always reflowed at; the
+design system has no responsive classes of its own, so they are written out here.
+*/
+.modality-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media (min-width: 600px) {
+  .modality-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .modality-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

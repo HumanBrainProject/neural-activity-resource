@@ -34,9 +34,28 @@ const YOUR_APP_SCOPES = "team email profile"; // full list at https://iam.ebrain
 function initAuth(main) {
   console.log("DOM content is loaded, initialising Keycloak client...");
   keycloak
-    .init({ flow: "implicit" })
+    // keycloak-js defaults to the standard authorization code flow with PKCE, which issues a
+    // refresh token. ensureValidToken depends on there being one.
+    .init()
     .then(() => checkAuth(main))
     .catch(console.log);
+}
+
+async function ensureValidToken(auth) {
+  // In development `auth` is a plain object holding the token from .env.local and there is no
+  // Keycloak behind it, so there is nothing to renew.
+  if (typeof auth.updateToken !== "function") {
+    return;
+  }
+  try {
+    // This renews the token when it is close to running out.
+    await auth.updateToken(30);
+  } catch (err) {
+    // The refresh token has expired as well, or the session was ended elsewhere. There is no
+    // way back without signing in again; Keycloak returns to the page the user is on.
+    console.warn("Could not renew the access token, signing in again.", err);
+    await auth.login({ scope: YOUR_APP_SCOPES });
+  }
 }
 
 function checkAuth(main) {
@@ -163,4 +182,4 @@ function checkPermissions(auth) {
     });
 }
 
-export { initAuth, checkPermissions }
+export { initAuth, checkPermissions, ensureValidToken }
